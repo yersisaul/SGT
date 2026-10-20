@@ -4,7 +4,7 @@ Tres contenedores orquestados con `docker-compose.yml`:
 
 | Servicio   | Imagen                         | Función                                                        | Puerto publicado |
 |------------|--------------------------------|----------------------------------------------------------------|------------------|
-| `db`       | `postgres:16-alpine`           | Base de datos (volumen `pgdata`)                               | — (red interna)  |
+| `db`       | `postgres:17-alpine`           | Base de datos (volumen `pgdata`)                               | — (red interna)  |
 | `backend`  | `sgt-backend:<APP_VERSION>`    | API Spring Boot (adjuntos en el volumen `uploads`)             | — (red interna)  |
 | `frontend` | `sgt-frontend:<APP_VERSION>`   | nginx: sirve Angular y hace de proxy de `/api` hacia el backend | `HTTP_PORT` (80) |
 
@@ -26,7 +26,8 @@ Solo nginx queda expuesto. La red `data` (backend ↔ base de datos) no tiene sa
    - `APP_VERSION`: versión que muestra la interfaz y etiqueta las imágenes (SemVer, p. ej. `1.0.0`).
    - `HTTP_PORT`: puerto del servidor donde se publica el sistema.
    - `CORS_ALLOWED_ORIGINS`: URL pública con la que se accede, **incluido el puerto si no es 80/443** (p. ej. `https://sgt.cfbd.co` o `http://localhost:81`). El frontend llama a la API en su mismo origen (`/api`, que nginx reenvía al backend), así que este valor solo aplica a clientes de otros orígenes.
-   - `DB_NAME`, `NGINX_CLIENT_MAX_BODY_SIZE` (por encima de `FILE_MAX_SIZE_MB`).
+   - `DB_NAME`, `NGINX_CLIENT_MAX_BODY_SIZE` (por encima de `FILE_MAX_SIZE_MB` y `WEB_DOCUMENTO_MAX_SIZE_MB`).
+   - Correo (`MAIL_*`): con `MAIL_ENABLED=false` los avisos solo se registran en el log. Los enlaces de los correos usan `http://localhost:${HTTP_PORT}`; si se entra por otro host, define `APP_URL_FRONTEND_DOCKER`.
 3. Construye y levanta:
 
    ```bash
@@ -35,6 +36,19 @@ Solo nginx queda expuesto. La red `data` (backend ↔ base de datos) no tiene sa
    ```
 
 En el primer arranque, Hibernate crea las tablas, `db/init.sql` crea las secuencias y el seeder carga el catálogo y los usuarios iniciales.
+
+## Accesos
+
+Todo entra por nginx, en el mismo puerto (`HTTP_PORT`) o dominio:
+
+| URL | Qué es | Quién entra |
+|---|---|---|
+| `/` | Login del Sistema de Gestión de Tickets | Cualquier usuario habilitado |
+| `/web/login` | Login del panel de administración del sitio web (www.cfbd.co) | Usuarios con algún permiso `web_*.read` (por defecto, el rol **Administrador**) |
+| `/api/public/web/...` | API pública que consume el sitio web (solo lectura, `PUBLIC_RATE_LIMIT_PER_MINUTE`) | Sin sesión; el origen del sitio debe estar en `CORS_ALLOWED_ORIGINS` |
+| `/swagger-ui/index.html` | Documentación de la API | Solo con `SWAGGER_ENABLED=true` |
+
+Ambos logins usan las mismas credenciales y el mismo JWT: un Administrador que ya inició sesión en el SGT entra al panel web sin volver a escribir la contraseña. Un usuario sin permisos `web_*` ve "Tu usuario no tiene permisos para administrar el sitio web".
 
 ## Nueva versión
 
@@ -51,6 +65,7 @@ Los volúmenes `pgdata` y `uploads` se conservan entre versiones.
 ```bash
 curl -I http://localhost:${HTTP_PORT}/            # 200 y cabeceras de seguridad
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:${HTTP_PORT}/api/solicitudes   # 401 (protegido)
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:${HTTP_PORT}/web/login         # 200 (login del panel web)
 ```
 
 ## Operación
@@ -87,7 +102,7 @@ Usa `docker-compose.coolify.yml` (no `docker-compose.yml`): imágenes publicadas
 
    La versión que se ve en el login, el menú lateral y Swagger se graba al construir con `--build-arg APP_VERSION`. Re-etiquetar una imagen existente (`docker tag`) **no** la cambia: hay que reconstruir.
 
-2. En el recurso de Coolify, reemplaza el compose por el contenido de `docker-compose.coolify.yml` y define en *Environment Variables* `APP_VERSION`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `SEED_USERS_PASSWORD` y el resto del `.env`.
+2. En el recurso de Coolify, reemplaza el compose por el contenido de `docker-compose.coolify.yml` y define en *Environment Variables* `APP_VERSION`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `SEED_USERS_PASSWORD` y el resto del `.env`. Revisa también `APP_URL_FRONTEND` (URL pública para los enlaces de los correos), `MAIL_*` (con `MAIL_PASSWORD` solo aquí) y `CORS_ALLOWED_ORIGINS` (debe incluir el dominio del sitio web público). `SWAGGER_ENABLED` queda en `false` si no se define.
 3. Asigna el dominio **solo al servicio `frontend`**, con el puerto interno: `https://sgt.azorweb.dev:8080`. Backend y base de datos quedan sin dominio.
 4. Redespliega el stack completo.
 

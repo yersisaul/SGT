@@ -11,6 +11,11 @@
 # - Sin etiquetas Traefik en el backend: /api entra por nginx, como en local.
 # - NGINX_TRUSTED_PROXIES: nginx confía en Traefik para la IP real del cliente
 #   (rate limiting por usuario) y el esquema https (sin falsos 403 de CORS).
+#
+# Accesos (un solo dominio, asignado al frontend):
+#   https://<dominio>/            → login del SGT (tickets)
+#   https://<dominio>/web/login   → login del panel del sitio web
+#   https://<dominio>/api/public/web/...  → API pública que consume www.cfbd.co
 # ──────────────────────────────────────────────────────────────────────────
 services:
   db:
@@ -38,8 +43,21 @@ services:
       FILE_STORAGE_PATH: /app/uploads
       SERVER_FORWARD_HEADERS_STRATEGY: native
       # El frontend llama a /api en su mismo origen: solo hace falta para
-      # clientes de otros orígenes.
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://sgt.azorweb.dev}
+      # clientes de otros orígenes, como el sitio web público, que consume
+      # /api/public/web/** con fetch desde el navegador. Separados por coma.
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://sgt.azorweb.dev,https://www.cfbd.co,https://cfbd.co}
+      # Enlaces de los correos: URL pública del frontend (no la de ng serve).
+      APP_URL_FRONTEND: ${APP_URL_FRONTEND:-https://sgt.azorweb.dev}
+      # Correos (OT recibida, RQ con SLA vencido). Con MAIL_ENABLED=false solo
+      # se registran en el log. MAIL_PASSWORD va solo en Environment Variables.
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-smtp.office365.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@cfbd.co}
+      # Swagger expone el contrato de la API: apagado salvo que se pida.
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
     volumes:
       - uploads:/app/uploads
     depends_on:
