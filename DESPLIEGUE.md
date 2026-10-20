@@ -25,8 +25,8 @@ Solo nginx queda expuesto. La red `data` (backend ↔ base de datos) no tiene sa
 2. Ajusta las variables de Docker:
    - `APP_VERSION`: versión que muestra la interfaz y etiqueta las imágenes (SemVer, p. ej. `1.0.0`).
    - `HTTP_PORT`: puerto del servidor donde se publica el sistema.
-   - `CORS_ALLOWED_ORIGINS`: URL pública con la que se accede, **incluido el puerto si no es 80/443** (p. ej. `https://sgt.cfbd.co` o `http://localhost:81`). El frontend llama a la API en su mismo origen (`/api`, que nginx reenvía al backend), así que este valor solo aplica a clientes de otros orígenes.
-   - `DB_NAME`, `NGINX_CLIENT_MAX_BODY_SIZE` (por encima de `FILE_MAX_SIZE_MB` y `WEB_DOCUMENTO_MAX_SIZE_MB`).
+   - `CORS_ALLOWED_ORIGINS`: solo los orígenes que llaman a la API desde **otro** dominio, como el sitio web público (p. ej. `https://www.cfbd.co`). El frontend del SGT llama a `/api` en su mismo origen (nginx la reenvía al backend) y no necesita estar en la lista. Evita `*`: funciona, pero abre la API a cualquier página.
+   - Las opcionales de `.env.example` van comentadas; descoméntalas solo para cambiar un valor por defecto. Si cambias `FILE_MAX_SIZE_MB`, debe ser ≥ `WEB_DOCUMENTO_MAX_SIZE_MB`, y `NGINX_CLIENT_MAX_BODY_SIZE` algo mayor que ambos.
    - Correo (`MAIL_*`): con `MAIL_ENABLED=false` los avisos solo se registran en el log. Los enlaces de los correos usan `http://localhost:${HTTP_PORT}`; si se entra por otro host, define `APP_URL_FRONTEND_DOCKER`.
 3. Construye y levanta:
 
@@ -102,7 +102,29 @@ Usa `docker-compose.coolify.yml` (no `docker-compose.yml`): imágenes publicadas
 
    La versión que se ve en el login, el menú lateral y Swagger se graba al construir con `--build-arg APP_VERSION`. Re-etiquetar una imagen existente (`docker tag`) **no** la cambia: hay que reconstruir.
 
-2. En el recurso de Coolify, reemplaza el compose por el contenido de `docker-compose.coolify.yml` y define en *Environment Variables* `APP_VERSION`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `SEED_USERS_PASSWORD` y el resto del `.env`. Revisa también `APP_URL_FRONTEND` (URL pública para los enlaces de los correos), `MAIL_*` (con `MAIL_PASSWORD` solo aquí) y `CORS_ALLOWED_ORIGINS` (debe incluir el dominio del sitio web público). `SWAGGER_ENABLED` queda en `false` si no se define.
+2. En el recurso de Coolify, reemplaza el compose por el contenido de `docker-compose.coolify.yml` y define en *Environment Variables* **solo** lo necesario:
+
+   ```dotenv
+   # Obligatorias
+   APP_VERSION=1.2.0
+   DB_USERNAME=postgres
+   DB_PASSWORD=<secreto>
+   JWT_SECRET=<≥ 32 caracteres aleatorios>
+   SEED_USERS_PASSWORD=<clave fuerte>
+   # Dominios del SGT y del sitio web público (por defecto: sgt.azorweb.dev y www.cfbd.co)
+   CORS_ALLOWED_ORIGINS=https://sgt.azorweb.dev,https://www.cfbd.co,https://cfbd.co
+   APP_URL_FRONTEND=https://sgt.azorweb.dev
+   # Correo (omitir el bloque si MAIL_ENABLED=false)
+   MAIL_ENABLED=true
+   MAIL_HOST=smtp.gmail.com
+   MAIL_USERNAME=<cuenta SMTP>
+   MAIL_PASSWORD=<contraseña de aplicación>
+   MAIL_FROM=<la misma cuenta o un alias verificado>
+   # Solo si "backend" resuelve a otro contenedor (tabla de abajo)
+   NGINX_BACKEND_UPSTREAM=backend-<uuid-del-recurso>:8080
+   ```
+
+   Cualquier otra variable de `.env.example` (rate limit, tamaños de archivo, KPI, escalado, `SWAGGER_ENABLED`…) se agrega **solo para cambiar su valor por defecto**. No hacen falta `DB_URL`, `FILE_STORAGE_PATH` (el compose los fija), `HTTP_PORT` (Coolify no publica puertos), `NGINX_TRUSTED_PROXIES` (el compose trae los rangos privados) ni las `SLA_*` (los tiempos de SLA se editan en *Administración → Tiempos de SLA*). `SWAGGER_ENABLED` queda en `false` si no se define.
 3. Asigna el dominio **solo al servicio `frontend`**, con el puerto interno: `https://sgt.azorweb.dev:8080`. Backend y base de datos quedan sin dominio.
 4. Redespliega el stack completo.
 
@@ -111,6 +133,7 @@ Por qué así:
 | Síntoma detrás de Coolify | Causa | Corrección |
 |---|---|---|
 | `504 Gateway Timeout` intermitente | El contenedor estaba en varias redes (`web`, `data` y la del recurso); Traefik a veces elegía una que no alcanza | Sin redes propias: Coolify conecta todo a la red del recurso. Si se agregan redes, añadir al frontend la etiqueta `traefik.docker.network=<uuid-del-recurso>` |
+| `Unsafe attempt to load URL http://<dominio>:8080/web/login/` | nginx añadía la barra final a `/web/login` (carpeta prerenderizada) con un 301 absoluto armado con su puerto interno y `http` | `absolute_redirect off` y `try_files $uri $uri/index.html …` en nginx (reconstruir y publicar la imagen del frontend) |
 | 429 y pantallas a medio cargar con varios usuarios | Rate limit compartido por la IP de Traefik | `NGINX_TRUSTED_PROXIES` |
 | 403 "No tienes permiso" en POST/PUT/DELETE | Spring veía `http` y el navegador enviaba `Origin: https://…` | `NGINX_TRUSTED_PROXIES` (nginx reenvía el `X-Forwarded-Proto` de Traefik) |
 | 502 tras redesplegar solo el backend | nginx guardaba la IP antigua del backend | `server backend:8080 resolve` en el `upstream` |

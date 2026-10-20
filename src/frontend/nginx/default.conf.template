@@ -41,6 +41,11 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # Redirecciones relativas: nginx escucha en 8080 y por http, pero el
+    # navegador llega por HTTP_PORT o por https (Traefik). Absolutas, salían
+    # como http://<host>:8080/... y el navegador las bloqueaba.
+    absolute_redirect off;
+
     # Adjuntos: un poco por encima de FILE_MAX_SIZE_MB para que el backend
     # responda su propio error de validación en lugar de un 413 de nginx.
     client_max_body_size ${NGINX_CLIENT_MAX_BODY_SIZE};
@@ -110,10 +115,11 @@ server {
     }
 
     # HTML siempre revalidado, para que un despliegue nuevo se vea al instante.
-    # "/" sirve el login prerenderizado (index.html); el resto de rutas de la
-    # SPA cae en index.csr.html (render en cliente).
+    # "/" y "/web/login" sirven sus logins prerenderizados (<ruta>/index.html)
+    # sin el 301 que añadiría la barra final; el resto de rutas de la SPA cae
+    # en index.csr.html (render en cliente).
     location / {
-        try_files $uri $uri/ /index.csr.html;
+        try_files $uri $uri/index.html /index.csr.html;
         add_header Cache-Control "no-cache";
         include /etc/nginx/snippets/security-headers.conf;
     }
