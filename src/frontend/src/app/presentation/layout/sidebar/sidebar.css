@@ -72,6 +72,21 @@
   gap: 2px;
   padding: 0 var(--space-2);
   flex: 1;
+  /*
+   * Con zoom o pantallas bajas el menú no cabe: se desplaza él solo y el pie
+   * (cerrar sesión, tema, versión) queda siempre visible. Sin min-height: 0
+   * el flex no lo encoge y el shell (overflow: hidden) recorta el pie.
+   */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.sidebar-footer,
+.sidebar-version {
+  flex-shrink: 0;
 }
 
 .nav-item {
