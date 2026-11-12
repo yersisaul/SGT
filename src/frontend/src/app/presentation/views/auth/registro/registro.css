@@ -1,0 +1,172 @@
+.registro-nota {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+}
+
+.registro-correo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--status-neutral-bg);
+  font-size: 13px;
+  color: var(--color-foreground);
+}
+
+.registro-correo-texto {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.registro-link {
+  background: none;
+  border: none;
+  padding: var(--space-1);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.registro-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.registro-link:disabled {
+  color: var(--color-subtle-foreground);
+  cursor: default;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary);
+  margin-bottom: var(--space-2);
+}
+
+.codigo-input {
+  height: 48px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+  text-align: center;
+  padding: 0 var(--space-3);
+}
+
+.codigo-input::placeholder {
+  color: var(--color-subtle-foreground);
+  opacity: 0.5;
+}
+
+.codigo-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--status-info-bg);
+}
+
+.codigo-input-error {
+  border-color: var(--status-danger-fg);
+}
+
+.registro-temporizador {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+}
+
+.registro-temporizador .registro-link {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.registro-temporizador-vencido {
+  color: var(--status-danger-fg);
+}
+
+.registro-cuenta {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.helper {
+  font-size: 12px;
+  margin-top: var(--space-2);
+}
+
+.helper-error {
+  color: var(--status-danger-fg);
+}
+
+.registro-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.registro-resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  padding: var(--space-5) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.registro-resultado-ok {
+  background: var(--status-success-bg);
+  color: var(--status-success-fg);
+}
+
+.registro-resultado-espera {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-fg);
+}
+
+.registro-resultado-titulo {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.registro-resultado-texto {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-foreground);
+}
+
+.registro-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (max-width: 420px) {
+  .registro-fila {
+    grid-template-columns: 1fr;
+  }
+}

@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,6 +29,7 @@ import cfbd.co.sgt.exception.ResourceNotFoundException;
 import cfbd.co.sgt.model.Activo;
 import cfbd.co.sgt.model.Especialidad;
 import cfbd.co.sgt.model.Estado;
+import cfbd.co.sgt.model.EventoNotificacion;
 import cfbd.co.sgt.model.Orden;
 import cfbd.co.sgt.model.Requerimiento;
 import cfbd.co.sgt.model.Solicitud;
@@ -43,6 +45,7 @@ import cfbd.co.sgt.repository.SolicitudRepository;
 import cfbd.co.sgt.repository.UsuarioRepository;
 import cfbd.co.sgt.security.UsuarioActualProvider;
 import cfbd.co.sgt.service.AutorizacionRecursoService;
+import cfbd.co.sgt.service.CorreoNegocioEvent;
 import cfbd.co.sgt.mapper.OrdenMapper;
 import cfbd.co.sgt.service.EstadoResolver;
 import cfbd.co.sgt.service.EstadosNegocio;
@@ -120,6 +123,8 @@ public class SolicitudServiceImpl implements SolicitudService {
     private RegistroHistorialService registro;
     @Autowired
     private OrdenMapper ordenMapper;
+    @Autowired
+    private ApplicationEventPublisher eventos;
 
     @Override
     public SolicitudResponse crearSolicitud(SolicitudRequest solicitudDTO) {
@@ -138,7 +143,10 @@ public class SolicitudServiceImpl implements SolicitudService {
         // El adjunto se gestiona exclusivamente vía subirAdjunto/eliminarAdjunto no se acepta desde este DTO.
         solicitud.setNumeroSolicitud(numeracion.siguienteNumeroSolicitud());
         solicitud.setFecha_registro(Instant.now());
-        return convertToResponse(solicitudRepository.save(solicitud));
+        Solicitud guardada = solicitudRepository.save(solicitud);
+        // Correo a los roles configurados (por defecto Despachador), tras el commit.
+        eventos.publishEvent(new CorreoNegocioEvent(EventoNotificacion.NUEVA_SOLICITUD, guardada.getId_solicitud()));
+        return convertToResponse(guardada);
     }
 
     @Override
@@ -307,6 +315,7 @@ public class SolicitudServiceImpl implements SolicitudService {
         requerimiento.setNumeroRequerimiento(numeracion.siguienteNumeroRequerimiento());
         requerimiento.setFecha_registro(Instant.now());
         Requerimiento guardado = requerimientoRepository.save(requerimiento);
+        eventos.publishEvent(new CorreoNegocioEvent(EventoNotificacion.REQUERIMIENTO_POR_APROBAR, guardado.getId_requerimiento()));
         registro.requerimiento(guardado, actor, enRevision, enRevision,
                 "Requerimiento creado desde la Solicitud " + solicitud.getNumeroSolicitud() + " (fuera de contrato).");
 

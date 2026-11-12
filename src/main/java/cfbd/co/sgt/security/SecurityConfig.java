@@ -31,7 +31,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Seguridad stateless basada en JWT. Todo endpoint requiere autenticación
- * salvo /api/auth/login, POST /api/auth/registro-cliente y GET
+ * salvo /api/auth/login, POST /api/auth/registro-cliente, POST
+ * /api/auth/registro/codigo, POST /api/auth/registro, POST
+ * /api/auth/password/recuperar[/codigo] y GET
  * /api/public/web/** (sitio web público). La autorización fina por permiso se aplica con
  * @PreAuthorize en cada Controller (ver UsuarioController).
  */
@@ -70,6 +72,10 @@ public class SecurityConfig {
                     .requestMatchers("/api/auth/login").permitAll()
                     // Auto-registro de clientes desde el sitio web (cuenta deshabilitada).
                     .requestMatchers(HttpMethod.POST, "/api/auth/registro-cliente").permitAll()
+                    // Registro desde el login: código de verificación por correo y alta.
+                    .requestMatchers(HttpMethod.POST, "/api/auth/registro/codigo", "/api/auth/registro").permitAll()
+                    // "Olvidé mi contraseña": código al correo y restablecimiento.
+                    .requestMatchers(HttpMethod.POST, "/api/auth/password/recuperar/codigo", "/api/auth/password/recuperar").permitAll()
                     // Sitio web público: solo lectura y solo contenido publicado
                     // (cada service filtra por publicado). Cualquier otro método → 401.
                     .requestMatchers(HttpMethod.GET, "/api/public/web/**").permitAll()

@@ -47,6 +47,6 @@ public class HistorialRequerimiento {
     @Column(name = "fecha")
     private Instant fecha;
     
-    @Column (name = "comentario")
+    @Column (name = "comentario", columnDefinition = "TEXT")
     private String comentario;
 }

@@ -1,0 +1,173 @@
+/* Mismo aspecto que los grupos de sla.css, sin importarlo (presupuesto de estilos por componente). */
+.sla-grupo {
+  display: block;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.sla-grupo-cabecera {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sla-grupo-titulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.sla-grupo-descripcion {
+  font-size: 13px;
+  color: var(--color-muted-foreground);
+  margin-top: 2px;
+  max-width: 72ch;
+}
+
+.sla-acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sla-lista {
+  list-style: none;
+}
+
+.sla-fila-modificada {
+  background: var(--status-info-bg);
+}
+
+.sla-fila-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sla-etiqueta {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-foreground);
+}
+
+.sla-meta {
+  font-size: 12px;
+  color: var(--color-subtle-foreground);
+}
+
+.admin-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) 0;
+  color: var(--color-muted-foreground);
+  font-size: 14px;
+}
+
+.admin-state-error {
+  color: var(--status-danger-fg);
+}
+
+.destinatarios-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.destinatarios-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.destinatario-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.15s ease;
+}
+
+.destinatario-fila:last-child {
+  border-bottom: none;
+}
+
+.destinatario-descripcion {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-muted-foreground);
+}
+
+.destinatario-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rol-chip {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.rol-chip:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-foreground);
+}
+
+.rol-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--status-info-bg);
+  border-color: var(--color-accent);
+}
+
+.rol-chip-activo {
+  background: var(--status-info-bg);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.rol-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.destinatario-vacio {
+  font-size: 12px;
+  color: var(--status-warning-fg, var(--color-muted-foreground));
+}
+
+.destinatario-fija {
+  background: var(--color-muted, transparent);
+}
+
+.destinatario-automatico {
+  font-size: 13px;
+  color: var(--color-muted-foreground);
+}
+
+@media (max-width: 640px) {
+  .destinatario-fila {
+    grid-template-columns: 1fr;
+    padding: var(--space-3) var(--space-4);
+  }
+}

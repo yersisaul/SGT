@@ -18,7 +18,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class GenerarRequerimientoRequest {
-    @Size(max = 255)
+    @Size(max = LimitesTexto.TEXTO_LARGO)
     private String descripcion;
     private UUID id_especialidad;
 }

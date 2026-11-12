@@ -80,7 +80,7 @@ public class OrdenController {
     @PreAuthorize("hasAuthority('orden.cerrar')")
     @PostMapping("/{id}/cerrar")
     public ResponseEntity<OrdenResponse> cerrarOrden(@PathVariable UUID id,
-                                                      @RequestBody(required = false) CerrarOrdenRequest request) {
+                                                      @Valid @RequestBody(required = false) CerrarOrdenRequest request) {
         return ResponseEntity.status(HttpStatus.OK).body(ordenService.cerrarOrden(id, request));
     }
 

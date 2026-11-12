@@ -18,6 +18,20 @@
     }
   </header>
 
+  <div class="bandejas" role="tablist" aria-label="Filtrar usuarios">
+    <button type="button" role="tab" class="bandeja-tab" [class.bandeja-tab-active]="bandeja() === 'todos'"
+            [attr.aria-selected]="bandeja() === 'todos'" (click)="bandeja.set('todos')">
+      Todos
+    </button>
+    <button type="button" role="tab" class="bandeja-tab" [class.bandeja-tab-active]="bandeja() === 'pendientes'"
+            [attr.aria-selected]="bandeja() === 'pendientes'" (click)="bandeja.set('pendientes')">
+      Pendientes de aprobación
+      @if (!loading() && pendientes().length > 0) {
+        <span class="bandeja-conteo">{{ pendientes().length }}</span>
+      }
+    </button>
+  </div>
+
   <div class="admin-toolbar">
     <div class="admin-search">
       <svg lucideSearch [size]="16" aria-hidden="true"></svg>
@@ -45,7 +59,11 @@
   } @else {
     <div class="admin-tabla-wrapper">
       @if (filtrados().length === 0) {
-        <p class="admin-tabla-empty">No hay usuarios que coincidan con la búsqueda.</p>
+        <p class="admin-tabla-empty">
+          {{ bandeja() === 'pendientes' && !searchTerm().trim()
+            ? 'No hay cuentas esperando aprobación.'
+            : 'No hay usuarios que coincidan con la búsqueda.' }}
+        </p>
       } @else {
         <table class="admin-tabla">
           <thead>
@@ -66,8 +84,25 @@
                   }
                 </td>
                 <td class="admin-tabla-secundario">{{ item.email }}</td>
-                <td><app-badge variant="info">{{ item.nombre_rol }}</app-badge></td>
+                <td>
+                  <app-badge variant="info">{{ item.nombre_rol }}</app-badge>
+                  @if (item.habilitado === false) {
+                    <app-badge variant="warning">Pendiente</app-badge>
+                  }
+                </td>
                 <td class="admin-tabla-col-acciones">
+                  @if (canUpdate && item.habilitado === false) {
+                    <button
+                      type="button"
+                      class="admin-icon-btn usuario-aprobar"
+                      aria-label="Aprobar cuenta"
+                      title="Aprobar cuenta"
+                      [disabled]="aprobando() === item.id_usuario"
+                      (click)="$event.stopPropagation(); aprobar(item)"
+                    >
+                      <svg lucideUserCheck [size]="14" aria-hidden="true"></svg>
+                    </button>
+                  }
                   @if (canUpdate) {
                     <button type="button" class="admin-icon-btn" aria-label="Editar usuario" (click)="$event.stopPropagation(); openEdit(item)">
                       <svg lucidePencil [size]="14" aria-hidden="true"></svg>

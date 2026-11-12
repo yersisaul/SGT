@@ -37,7 +37,7 @@ public class Aprobacion {
     @Column(name = "aprobado")
     private Boolean aprobado;
 
-    @Column (name = "comentario")
+    @Column (name = "comentario", columnDefinition = "TEXT")
     private String comentario;
 
     @Column(name = "fecha_aprobacion")

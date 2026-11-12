@@ -18,6 +18,6 @@ import lombok.Setter;
 public class GenerarOrdenRequest {
     @NotNull
     private UUID id_especialidad;
-    @Size(max = 255)
+    @Size(max = LimitesTexto.TEXTO_LARGO)
     private String comentario;
 }

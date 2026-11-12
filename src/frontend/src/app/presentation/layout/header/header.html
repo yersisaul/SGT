@@ -24,13 +24,44 @@
       <div class="header-divider"></div>
     }
     @if (user(); as currentUser) {
-      <div class="user-info">
-        <div class="user-avatar" aria-hidden="true">{{ initials() }}</div>
-        <div class="user-text">
-          <div class="user-name">{{ currentUser.nombres }} {{ currentUser.apellidos }}</div>
-          <div class="user-role">{{ currentUser.rol }}</div>
-        </div>
+      <div class="user-menu">
+        <button
+          type="button"
+          class="user-info"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="menuAbierto()"
+          aria-controls="menu-cuenta"
+          [attr.aria-label]="'Cuenta de ' + currentUser.nombres + ' ' + currentUser.apellidos"
+          (click)="toggleMenu()"
+        >
+          <div class="user-avatar" aria-hidden="true">{{ initials() }}</div>
+          <div class="user-text">
+            <div class="user-name">{{ currentUser.nombres }} {{ currentUser.apellidos }}</div>
+            <div class="user-role">{{ currentUser.rol }}</div>
+          </div>
+        </button>
+        @if (menuAbierto()) {
+          <div class="user-dropdown" id="menu-cuenta" role="menu">
+            <div class="user-dropdown-email">{{ currentUser.email }}</div>
+            <button type="button" role="menuitem" class="user-dropdown-item" (click)="abrirCambioPassword()">
+              <svg lucideKeyRound [size]="16" aria-hidden="true"></svg>
+              Cambiar contraseña
+            </button>
+            <button type="button" role="menuitem" class="user-dropdown-item" (click)="logout()">
+              <svg lucideLogOut [size]="16" aria-hidden="true"></svg>
+              Cerrar sesión
+            </button>
+          </div>
+        }
       </div>
+      <!-- Carga diferida: el diálogo solo se descarga la primera vez que se abre. -->
+      @defer (when cambiandoPassword()) {
+        <app-cambiar-password
+          [open]="cambiandoPassword()"
+          [email]="currentUser.email"
+          (closed)="cambiandoPassword.set(false)"
+        />
+      }
     }
   </div>
 </header>

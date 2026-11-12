@@ -8,6 +8,7 @@ import { Button } from '../../../../shared/components/button/button';
 import { Spinner } from '../../../../shared/components/spinner/spinner';
 import { LucideCircleAlert, LucideClock } from '../../../../shared/icons/lucide-icons';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { DestinatariosCorreo } from './components/destinatarios-correo/destinatarios-correo';
 
 const MIN_HORAS = 1;
 const MAX_HORAS = 720;
@@ -26,7 +27,7 @@ interface GrupoSla {
  */
 @Component({
   selector: 'app-sla',
-  imports: [DatePipe, Button, Spinner, LucideCircleAlert, LucideClock],
+  imports: [DatePipe, Button, Spinner, LucideCircleAlert, LucideClock, DestinatariosCorreo],
   templateUrl: './sla.html',
   styleUrl: './sla.css',
 })

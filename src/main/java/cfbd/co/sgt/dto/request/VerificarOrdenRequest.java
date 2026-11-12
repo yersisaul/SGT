@@ -14,6 +14,6 @@ import lombok.Setter;
 public class VerificarOrdenRequest {
     @NotNull
     private Boolean corresponde;
-    @Size(max = 1000)
+    @Size(max = LimitesTexto.TEXTO_LARGO)
     private String motivo;
 }

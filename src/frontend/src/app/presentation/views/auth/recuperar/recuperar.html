@@ -1,0 +1,132 @@
+<div class="login-page">
+  <app-card class="login-card">
+    <div class="login-header">
+      <app-brand-logo class="login-logo" variant="full" />
+      @switch (paso()) {
+        @case ('correo') {
+          <h1 class="login-title">Restablecer contraseña</h1>
+          <p class="login-subtitle">Te enviaremos un código a tu correo</p>
+        }
+        @case ('codigo') {
+          <h1 class="login-title">Revisa tu correo</h1>
+          <p class="login-subtitle">Ingresa el código y elige tu contraseña nueva</p>
+        }
+        @case ('listo') {
+          <h1 class="login-title">Contraseña restablecida</h1>
+        }
+      }
+    </div>
+
+    @switch (paso()) {
+      @case ('correo') {
+        <form [formGroup]="correoForm" (ngSubmit)="enviarCodigo()" class="login-form" novalidate>
+          <app-input
+            label="Correo electrónico de tu cuenta"
+            type="email"
+            placeholder="nombre@empresa.com"
+            autocomplete="email"
+            formControlName="email"
+            [errorMessage]="
+              correoForm.controls.email.touched && correoForm.controls.email.invalid
+                ? (correoForm.controls.email.hasError('required') ? 'El correo es obligatorio' : 'Ingresa un correo válido')
+                : null
+            "
+          />
+
+          @if (error()) {
+            <div class="login-error" role="alert">{{ error() }}</div>
+          }
+
+          <app-button type="submit" variant="primary" [loading]="enviando()" [fullWidth]="true">
+            Enviar código
+          </app-button>
+        </form>
+      }
+
+      @case ('codigo') {
+        <div class="registro-correo">
+          <svg lucideMail [size]="16" aria-hidden="true"></svg>
+          <span class="registro-correo-texto">{{ email }}</span>
+          <button type="button" class="registro-link" [disabled]="enviando()" (click)="cambiarCorreo()">Cambiar</button>
+        </div>
+        @if (aviso()) {
+          <p class="registro-nota">{{ aviso() }}</p>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="restablecer()" class="login-form" novalidate>
+          <div class="field">
+            <label for="recuperar-codigo" class="field-label">Código de verificación</label>
+            <input
+              id="recuperar-codigo"
+              class="codigo-input"
+              [class.codigo-input-error]="!!errorDe('codigo')"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              placeholder="000000"
+              formControlName="codigo"
+              [attr.aria-invalid]="!!errorDe('codigo')"
+              aria-describedby="recuperar-codigo-ayuda"
+            />
+            <div id="recuperar-codigo-ayuda" class="registro-temporizador" [class.registro-temporizador-vencido]="vencido()" aria-live="polite">
+              <svg lucideClock [size]="14" aria-hidden="true"></svg>
+              @if (vencido()) {
+                <span>El código venció.</span>
+              } @else {
+                <span>Vence en <strong class="registro-cuenta">{{ restanteTexto() }}</strong></span>
+              }
+              <button type="button" class="registro-link" [disabled]="enviando() || reenvioEn() > 0" (click)="enviarCodigo()">
+                {{ reenvioEn() > 0 ? 'Reenviar en ' + reenvioEn() + ' s' : 'Enviar otro código' }}
+              </button>
+            </div>
+            @if (errorDe('codigo'); as mensaje) {
+              <div class="helper helper-error" role="alert">{{ mensaje }}</div>
+            }
+          </div>
+
+          <app-input
+            label="Contraseña nueva"
+            type="password"
+            placeholder="Mínimo 8 caracteres"
+            autocomplete="new-password"
+            formControlName="nueva"
+            [errorMessage]="errorDe('nueva')"
+          />
+          <app-input
+            label="Confirmar contraseña nueva"
+            type="password"
+            autocomplete="new-password"
+            formControlName="confirmar"
+            [errorMessage]="errorDe('confirmar')"
+          />
+
+          @if (error()) {
+            <div class="login-error" role="alert">{{ error() }}</div>
+          }
+
+          <app-button type="submit" variant="primary" [loading]="enviando()" [disabled]="vencido()" [fullWidth]="true">
+            Restablecer contraseña
+          </app-button>
+        </form>
+      }
+
+      @case ('listo') {
+        <div class="registro-resultado registro-resultado-ok" role="status">
+          <svg lucideCircleCheck [size]="28" aria-hidden="true"></svg>
+          <p class="registro-resultado-titulo">Tu contraseña se restableció</p>
+          <p class="registro-resultado-texto">Ingresa con <strong>{{ email }}</strong> y tu contraseña nueva.</p>
+        </div>
+        <app-button variant="primary" [fullWidth]="true" (click)="irAlLogin()">Iniciar sesión</app-button>
+      }
+    }
+  </app-card>
+
+  @if (paso() !== 'listo') {
+    <a class="login-alterno registro-volver" routerLink="/">
+      <svg lucideArrowLeft [size]="14" aria-hidden="true"></svg>
+      Volver a iniciar sesión
+    </a>
+  }
+  <p class="login-version">SGT v{{ version }}</p>
+</div>

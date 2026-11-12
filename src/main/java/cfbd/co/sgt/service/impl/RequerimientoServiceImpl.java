@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +25,7 @@ import cfbd.co.sgt.dto.response.RequerimientoResponse;
 import cfbd.co.sgt.dto.response.ResumenEstadosResponse;
 import cfbd.co.sgt.exception.ResourceNotFoundException;
 import cfbd.co.sgt.model.Estado;
+import cfbd.co.sgt.model.EventoNotificacion;
 import cfbd.co.sgt.model.HistorialRequerimiento;
 import cfbd.co.sgt.model.HistorialSolicitud;
 import cfbd.co.sgt.model.Orden;
@@ -40,6 +42,7 @@ import cfbd.co.sgt.repository.SolicitudRepository;
 import cfbd.co.sgt.repository.UsuarioRepository;
 import cfbd.co.sgt.security.UsuarioActualProvider;
 import cfbd.co.sgt.service.AutorizacionRecursoService;
+import cfbd.co.sgt.service.CorreoNegocioEvent;
 import cfbd.co.sgt.mapper.OrdenMapper;
 import cfbd.co.sgt.model.Especialidad;
 import cfbd.co.sgt.service.EstadoResolver;
@@ -109,6 +112,8 @@ public class RequerimientoServiceImpl implements RequerimientoService {
     private EstadoResolver estados;
     @Autowired
     private OrdenMapper ordenMapper;
+    @Autowired
+    private ApplicationEventPublisher eventos;
 
     @Override
     public RequerimientoResponse crearRequerimiento(RequerimientoRequest requerimientoDTO) {
@@ -129,6 +134,8 @@ public class RequerimientoServiceImpl implements RequerimientoService {
         requerimiento.setNumeroRequerimiento(numeracion.siguienteNumeroRequerimiento());
         requerimiento.setFecha_registro(Instant.now());
         Requerimiento requerimientoGuardado = requerimientoRepository.save(requerimiento);
+        eventos.publishEvent(new CorreoNegocioEvent(EventoNotificacion.REQUERIMIENTO_POR_APROBAR,
+                requerimientoGuardado.getId_requerimiento()));
 
         HistorialRequerimiento historialCreacion = new HistorialRequerimiento();
         historialCreacion.setRequerimiento(requerimientoGuardado);

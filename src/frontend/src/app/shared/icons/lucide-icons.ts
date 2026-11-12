@@ -472,3 +472,21 @@ export class LucideTag extends LucideIconBase {
 export class LucideArrowLeft extends LucideIconBase {
   protected readonly icon = data.arrowLeftIcon;
 }
+
+@Component({
+  selector: 'svg[lucideMail]',
+  template: LUCIDE_ICON_TEMPLATE,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LucideMail extends LucideIconBase {
+  protected readonly icon = data.mailIcon;
+}
+
+@Component({
+  selector: 'svg[lucideUserPlus]',
+  template: LUCIDE_ICON_TEMPLATE,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LucideUserPlus extends LucideIconBase {
+  protected readonly icon = data.userPlusIcon;
+}

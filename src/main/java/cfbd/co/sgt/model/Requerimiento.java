@@ -55,7 +55,7 @@ public class Requerimiento {
     @Column (name = "fecha_registro")
     private Instant fecha_registro;
 
-    @Column (name = "descripcion")
+    @Column (name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
     @Column (name = "url_adjunto")

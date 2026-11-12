@@ -1,6 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideCircleAlert, LucidePencil, LucidePlus, LucideSearch, LucideTrash } from '../../../../shared/icons/lucide-icons';
+import {
+  LucideCircleAlert,
+  LucidePencil,
+  LucidePlus,
+  LucideSearch,
+  LucideTrash,
+  LucideUserCheck,
+} from '../../../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -18,10 +25,25 @@ import { extractApiErrorMessage } from '../../../../shared/utils/api-error.util'
 import { Formulario, UsuarioFormSubmit } from './components/formulario/formulario';
 
 type DialogMode = 'create' | 'edit' | null;
+/** "pendientes": cuentas deshabilitadas, p. ej. registros con correo externo que esperan aprobación. */
+type Bandeja = 'todos' | 'pendientes';
 
 @Component({
   selector: 'app-usuarios',
-  imports: [FormsModule, Badge, Button, Dialog, Spinner, Formulario, LucidePlus, LucideSearch, LucidePencil, LucideTrash, LucideCircleAlert],
+  imports: [
+    FormsModule,
+    Badge,
+    Button,
+    Dialog,
+    Spinner,
+    Formulario,
+    LucidePlus,
+    LucideSearch,
+    LucidePencil,
+    LucideTrash,
+    LucideCircleAlert,
+    LucideUserCheck,
+  ],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.css',
 })
@@ -43,11 +65,16 @@ export class Usuarios {
   protected readonly roles = signal<RolCatalogo[]>([]);
 
   protected readonly searchTerm = signal('');
+  protected readonly bandeja = signal<Bandeja>('todos');
+  protected readonly aprobando = signal<string | null>(null);
+
+  protected readonly pendientes = computed(() => this.usuarios().filter((u) => u.habilitado === false));
 
   protected readonly filtrados = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
-    if (!term) return this.usuarios();
-    return this.usuarios().filter(
+    const base = this.bandeja() === 'pendientes' ? this.pendientes() : this.usuarios();
+    if (!term) return base;
+    return base.filter(
       (item) =>
         item.email.toLowerCase().includes(term) ||
         item.nombres.toLowerCase().includes(term) ||
@@ -139,6 +166,20 @@ export class Usuarios {
     }
 
     finalizar(entidad);
+  }
+
+  /** Habilita una cuenta pendiente: desde ese momento puede iniciar sesión. */
+  protected aprobar(usuario: UsuarioResponse): void {
+    if (!this.canUpdate || this.aprobando()) return;
+    this.aprobando.set(usuario.id_usuario);
+    this.usuarioService.cambiarHabilitacion(usuario.id_usuario, true).subscribe({
+      next: (actualizado) => {
+        this.usuarios.update((lista) => lista.map((u) => (u.id_usuario === actualizado.id_usuario ? actualizado : u)));
+        this.aprobando.set(null);
+        this.notifications.success(`${usuario.nombres} ${usuario.apellidos} ya puede iniciar sesión.`);
+      },
+      error: () => this.aprobando.set(null),
+    });
   }
 
   protected requestDelete(usuario: UsuarioResponse): void {

@@ -30,6 +30,7 @@ import cfbd.co.sgt.repository.EstadoRepository;
 import cfbd.co.sgt.repository.RolPermisoRepository;
 import cfbd.co.sgt.repository.UsuarioEspecialidadRepository;
 import cfbd.co.sgt.repository.UsuarioRepository;
+import cfbd.co.sgt.service.ConfiguracionNotificacionService;
 import cfbd.co.sgt.service.ConfiguracionSlaService;
 import cfbd.co.sgt.service.PermisoService;
 import cfbd.co.sgt.service.RolService;
@@ -109,6 +110,7 @@ public class DataSeeder implements ApplicationRunner {
     private final UsuarioEspecialidadRepository usuarioEspecialidadRepository;
     private final ActivoEspecialidadRepository activoEspecialidadRepository;
     private final ConfiguracionSlaService configuracionSlaService;
+    private final ConfiguracionNotificacionService configuracionNotificacionService;
 
     @Value("${app.seed.default-password:ChangeMe123!}")
     private String defaultPassword;
@@ -125,6 +127,7 @@ public class DataSeeder implements ApplicationRunner {
         seedUsuarios(roles);
         seedEquipos(especialidades);
         configuracionSlaService.inicializar();
+        configuracionNotificacionService.inicializar();
         log.info("DataSeeder: carga de datos iniciales verificada (permisos={}, roles={}).",
                 permisos.size(), roles.size());
     }

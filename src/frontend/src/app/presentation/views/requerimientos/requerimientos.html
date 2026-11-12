@@ -364,6 +364,7 @@
       <textarea
         id="aprobacion-comentario"
         class="textarea"
+        maxlength="10000"
         rows="3"
         [ngModel]="aprobacionComentario()"
         (ngModelChange)="aprobacionComentario.set($event)"

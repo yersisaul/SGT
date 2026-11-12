@@ -1,0 +1,158 @@
+<div class="login-page">
+  <app-card class="login-card">
+    <div class="login-header">
+      <app-brand-logo class="login-logo" variant="full" />
+      @switch (paso()) {
+        @case ('correo') {
+          <h1 class="login-title">Crear cuenta</h1>
+          <p class="login-subtitle">Primero verificaremos que el correo es tuyo</p>
+        }
+        @case ('datos') {
+          <h1 class="login-title">Verifica tu correo</h1>
+          <p class="login-subtitle">Completa tus datos con el código que te enviamos</p>
+        }
+        @case ('resultado') {
+          <h1 class="login-title">
+            {{ resultado()?.estado === 'ACTIVA' ? 'Cuenta creada' : 'Solicitud enviada' }}
+          </h1>
+        }
+      }
+    </div>
+
+    @switch (paso()) {
+      @case ('correo') {
+        <form [formGroup]="correoForm" (ngSubmit)="enviarCodigo()" class="login-form" novalidate>
+          <app-input
+            label="Correo electrónico"
+            type="email"
+            placeholder="nombre@empresa.com"
+            autocomplete="email"
+            formControlName="email"
+            [errorMessage]="
+              correoForm.controls.email.touched && correoForm.controls.email.invalid
+                ? (correoForm.controls.email.hasError('required') ? 'El correo es obligatorio' : 'Ingresa un correo válido')
+                : null
+            "
+          />
+          <p class="registro-nota">
+            Con el correo de la organización tu cuenta se activa al instante. Con un correo externo, un administrador
+            debe aprobarla antes de que puedas ingresar.
+          </p>
+
+          @if (error()) {
+            <div class="login-error" role="alert">{{ error() }}</div>
+          }
+
+          <app-button type="submit" variant="primary" [loading]="enviando()" [fullWidth]="true">
+            Enviar código
+          </app-button>
+        </form>
+      }
+
+      @case ('datos') {
+        <div class="registro-correo">
+          <svg lucideMail [size]="16" aria-hidden="true"></svg>
+          <span class="registro-correo-texto">{{ email }}</span>
+          <button type="button" class="registro-link" [disabled]="enviando()" (click)="cambiarCorreo()">Cambiar</button>
+        </div>
+
+        <form [formGroup]="datosForm" (ngSubmit)="registrar()" class="login-form" novalidate>
+          <div class="field">
+            <label for="registro-codigo" class="field-label">Código de verificación</label>
+            <input
+              id="registro-codigo"
+              class="codigo-input"
+              [class.codigo-input-error]="!!errorDe('codigo')"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              placeholder="000000"
+              formControlName="codigo"
+              [attr.aria-invalid]="!!errorDe('codigo')"
+              aria-describedby="registro-codigo-ayuda"
+            />
+            <div id="registro-codigo-ayuda" class="registro-temporizador" [class.registro-temporizador-vencido]="vencido()" aria-live="polite">
+              <svg lucideClock [size]="14" aria-hidden="true"></svg>
+              @if (vencido()) {
+                <span>El código venció.</span>
+              } @else {
+                <span>Vence en <strong class="registro-cuenta">{{ restanteTexto() }}</strong></span>
+              }
+              <button
+                type="button"
+                class="registro-link"
+                [disabled]="enviando() || reenvioEn() > 0"
+                (click)="enviarCodigo()"
+              >
+                {{ reenvioEn() > 0 ? 'Reenviar en ' + reenvioEn() + ' s' : 'Enviar otro código' }}
+              </button>
+            </div>
+            @if (errorDe('codigo'); as mensaje) {
+              <div class="helper helper-error" role="alert">{{ mensaje }}</div>
+            }
+          </div>
+
+          <div class="registro-fila">
+            <app-input label="Nombres" autocomplete="given-name" formControlName="nombres" [errorMessage]="errorDe('nombres')" />
+            <app-input label="Apellidos" autocomplete="family-name" formControlName="apellidos" [errorMessage]="errorDe('apellidos')" />
+          </div>
+          <app-input
+            label="Contraseña"
+            type="password"
+            placeholder="Mínimo 8 caracteres"
+            autocomplete="new-password"
+            formControlName="password"
+            [errorMessage]="errorDe('password')"
+          />
+          <app-input
+            label="Confirmar contraseña"
+            type="password"
+            autocomplete="new-password"
+            formControlName="confirmar"
+            [errorMessage]="errorDe('confirmar')"
+          />
+
+          @if (error()) {
+            <div class="login-error" role="alert">{{ error() }}</div>
+          }
+
+          <app-button type="submit" variant="primary" [loading]="enviando()" [disabled]="vencido()" [fullWidth]="true">
+            Crear cuenta
+          </app-button>
+        </form>
+      }
+
+      @case ('resultado') {
+        @if (resultado(); as r) {
+          @if (r.estado === 'ACTIVA') {
+            <div class="registro-resultado registro-resultado-ok" role="status">
+              <svg lucideCircleCheck [size]="28" aria-hidden="true"></svg>
+              <p class="registro-resultado-titulo">{{ r.mensaje }}</p>
+              <p class="registro-resultado-texto">Ingresa con <strong>{{ r.email }}</strong> y la contraseña que elegiste.</p>
+            </div>
+            <app-button variant="primary" [fullWidth]="true" (click)="irAlLogin()">Iniciar sesión</app-button>
+          } @else {
+            <div class="registro-resultado registro-resultado-espera" role="status">
+              <svg lucideClock [size]="28" aria-hidden="true"></svg>
+              <p class="registro-resultado-titulo">Tu cuenta está a la espera de aprobación</p>
+              <p class="registro-resultado-texto">
+                Comunícate con el Administrador para que habilite tu acceso. Cuando lo haga podrás ingresar con
+                <strong>{{ r.email }}</strong>.
+              </p>
+            </div>
+            <app-button variant="secondary" [fullWidth]="true" (click)="irAlLogin()">Volver al inicio de sesión</app-button>
+          }
+        }
+      }
+    }
+  </app-card>
+
+  @if (paso() !== 'resultado') {
+    <a class="login-alterno registro-volver" routerLink="/">
+      <svg lucideArrowLeft [size]="14" aria-hidden="true"></svg>
+      Ya tengo cuenta · Iniciar sesión
+    </a>
+  }
+  <p class="login-version">SGT v{{ version }}</p>
+</div>

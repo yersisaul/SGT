@@ -548,3 +548,21 @@ export const arrowLeftIcon: LucideIconNode = {
     ['path', { d: 'M19 12H5' }],
   ],
 };
+
+export const mailIcon: LucideIconNode = {
+  name: 'mail',
+  node: [
+    ['path', { d: 'm22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7' }],
+    ['rect', { x: '2', y: '4', width: '20', height: '16', rx: '2' }],
+  ],
+};
+
+export const userPlusIcon: LucideIconNode = {
+  name: 'user-plus',
+  node: [
+    ['path', { d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' }],
+    ['circle', { cx: '9', cy: '7', r: '4' }],
+    ['line', { x1: '19', x2: '19', y1: '8', y2: '14' }],
+    ['line', { x1: '22', x2: '16', y1: '11', y2: '11' }],
+  ],
+};

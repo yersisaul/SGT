@@ -333,6 +333,7 @@
       <textarea
         id="cerrar-comentario"
         class="textarea"
+        maxlength="10000"
         rows="3"
         [ngModel]="cerrarComentario()"
         (ngModelChange)="cerrarComentario.set($event)"
@@ -378,6 +379,7 @@
       <textarea
         id="reasignar-motivo"
         class="textarea"
+        maxlength="10000"
         rows="3"
         [ngModel]="reasignarMotivo()"
         (ngModelChange)="reasignarMotivo.set($event)"
@@ -452,6 +454,7 @@
       <textarea
         id="devolver-motivo"
         class="textarea"
+        maxlength="10000"
         rows="3"
         [ngModel]="devolverMotivo()"
         (ngModelChange)="devolverMotivo.set($event)"

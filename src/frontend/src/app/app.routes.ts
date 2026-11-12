@@ -20,6 +20,16 @@ import { webGuard, webPermissionGuard } from './core/guards/web.guard';
 export const routes: Routes = [
   // { path: '', component: Home },
   { path: '', component: Login },
+  // Registro desde el login: verificación del correo con código (público).
+  {
+    // "Olvidé mi contraseña": código al correo y contraseña nueva (público).
+    path: 'recuperar',
+    loadComponent: () => import('./presentation/views/auth/recuperar/recuperar').then((m) => m.Recuperar),
+  },
+  {
+    path: 'registro',
+    loadComponent: () => import('./presentation/views/auth/registro/registro').then((m) => m.Registro),
+  },
   //{ path: 'login', component: Login },
 
   // Panel de administración del sitio web público (www.cfbd.co): login y

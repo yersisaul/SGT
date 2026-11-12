@@ -97,3 +97,25 @@
   color: var(--color-accent);
   text-decoration: underline;
 }
+
+.login-registro {
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.login-registro:hover {
+  text-decoration: underline;
+}
+
+.login-olvido {
+  align-self: flex-end;
+  margin-top: calc(-1 * var(--space-2));
+  font-size: 13px;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.login-olvido:hover {
+  text-decoration: underline;
+}

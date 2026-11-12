@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
 import cfbd.co.sgt.model.Usuario;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -34,4 +35,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     @Query("select distinct u from Usuario u join u.rol.rolPermisos rp where rp.permiso.codigo = :codigoPermiso "
             + "order by u.nombres, u.apellidos")
     List<Usuario> findByPermiso(@Param("codigoPermiso") String codigoPermiso);
+
+    // Destinatarios de los correos por rol (configuracion_notificacion).
+    @Query("select u from Usuario u where u.habilitado = true and u.rol.id_rol in :idsRol")
+    List<Usuario> findHabilitadosPorRoles(@Param("idsRol") Collection<UUID> idsRol);
 }

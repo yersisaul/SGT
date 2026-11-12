@@ -18,15 +18,16 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import cfbd.co.sgt.model.Requerimiento;
-import cfbd.co.sgt.model.Usuario;
+import cfbd.co.sgt.model.EventoNotificacion;
 import cfbd.co.sgt.repository.RequerimientoRepository;
-import cfbd.co.sgt.repository.UsuarioRepository;
+import cfbd.co.sgt.service.ConfiguracionNotificacionService;
 import cfbd.co.sgt.service.CorreoService;
 import cfbd.co.sgt.service.EstadosNegocio;
 import cfbd.co.sgt.service.SlaCalculator;
 
 /**
- * Avisa por correo a los Administradores (usuarios con requerimiento.aprobar)
+ * Avisa por correo a los roles configurados para "Requerimiento por aprobar"
+ * (configuracion_notificacion; antes, usuarios con requerimiento.aprobar)
  * cuando un Requerimiento sigue esperando decisión ("En revisión") después de
  * su SLA (observación 2026-10-19). Un solo correo por revisión con todos los
  * RQ recién vencidos; cada RQ se avisa una vez (requerimiento.fecha_aviso_sla).
@@ -35,20 +36,19 @@ import cfbd.co.sgt.service.SlaCalculator;
 public class AvisoSlaRequerimientoJob {
 
     private static final Logger log = LoggerFactory.getLogger(AvisoSlaRequerimientoJob.class);
-    private static final String PERMISO_DECIDE = "requerimiento.aprobar";
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final RequerimientoRepository requerimientoRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final ConfiguracionNotificacionService configuracionNotificacion;
     private final SlaCalculator slaCalculator;
     private final CorreoService correoService;
     private final ZoneId zona;
 
-    public AvisoSlaRequerimientoJob(RequerimientoRepository requerimientoRepository, UsuarioRepository usuarioRepository,
+    public AvisoSlaRequerimientoJob(RequerimientoRepository requerimientoRepository, ConfiguracionNotificacionService configuracionNotificacion,
                                     SlaCalculator slaCalculator, CorreoService correoService,
                                     @Value("${app.kpi.zona-horaria:America/Lima}") String zonaHoraria) {
         this.requerimientoRepository = requerimientoRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.configuracionNotificacion = configuracionNotificacion;
         this.slaCalculator = slaCalculator;
         this.correoService = correoService;
         this.zona = ZoneId.of(zonaHoraria);
@@ -68,8 +68,7 @@ public class AvisoSlaRequerimientoJob {
             return;
         }
         vencidos.sort(Comparator.comparing(Requerimiento::getFecha_registro));
-        List<String> correos = usuarioRepository.findByPermiso(PERMISO_DECIDE).stream()
-                .filter(Usuario::isHabilitado).map(Usuario::getEmail).toList();
+        List<String> correos = configuracionNotificacion.correosDestinatarios(EventoNotificacion.REQUERIMIENTO_POR_APROBAR);
         List<Map<String, Object>> filas = vencidos.stream().map(requerimiento -> fila(requerimiento, ahora)).toList();
         String asunto = vencidos.size() == 1
                 ? "Requerimiento " + vencidos.get(0).getNumeroRequerimiento() + " superó el SLA de decisión"
@@ -77,7 +76,7 @@ public class AvisoSlaRequerimientoJob {
         correoService.enviar(correos, asunto, "requerimiento-sla-vencido", Map.of("requerimientos", filas));
         // Se marca aunque no haya destinatarios: el aviso es informativo y no se reintenta.
         vencidos.forEach(requerimiento -> requerimiento.setFecha_aviso_sla(ahora));
-        log.info("Aviso de SLA vencido: {} RQ, {} Administrador(es).", vencidos.size(), correos.size());
+        log.info("Aviso de SLA vencido: {} RQ, {} destinatario(s).", vencidos.size(), correos.size());
     }
 
     private Map<String, Object> fila(Requerimiento requerimiento, Instant ahora) {

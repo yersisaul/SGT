@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
+import cfbd.co.sgt.service.ConfiguracionNotificacionService;
 import cfbd.co.sgt.service.RolService;
 import cfbd.co.sgt.repository.RolRepository;
 import cfbd.co.sgt.model.Rol;
@@ -16,6 +17,9 @@ public class RolServiceImpl implements RolService {
 
     @Autowired
     private RolRepository rolRepository;
+
+    @Autowired
+    private ConfiguracionNotificacionService configuracionNotificacionService;
 
     @Override
     public Rol crearRol(Rol rol) {
@@ -44,6 +48,8 @@ public class RolServiceImpl implements RolService {
 
     @Override
     public void eliminarRol(UUID id) {
+        // La tabla puente configuracion_notificacion_rol tiene FK al rol.
+        configuracionNotificacionService.quitarRol(id);
         rolRepository.deleteById(id);
     }
 }

@@ -19,6 +19,6 @@ public class ReasignarOrdenRequest {
     @NotNull
     private UUID id_especialidad_destino;
     @NotBlank
-    @Size(max = 1000)
+    @Size(max = LimitesTexto.TEXTO_LARGO)
     private String motivo;
 }

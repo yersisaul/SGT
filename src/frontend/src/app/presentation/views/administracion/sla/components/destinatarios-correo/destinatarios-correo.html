@@ -1,0 +1,85 @@
+<section class="sla-grupo" aria-labelledby="destinatarios-titulo">
+  <div class="sla-grupo-cabecera destinatarios-cabecera">
+    <div>
+      <h2 class="sla-grupo-titulo destinatarios-titulo" id="destinatarios-titulo">
+        <svg lucideMail [size]="16" aria-hidden="true"></svg>
+        Destinatarios de correo
+      </h2>
+      <p class="sla-grupo-descripcion">
+        Roles que reciben un correo en cada hito de la atención. Solo se envía a usuarios habilitados.
+      </p>
+    </div>
+
+    @if (canUpdate() && !loading() && !loadError()) {
+      <div class="sla-acciones">
+        @if (cambios().length > 0) {
+          <app-button variant="ghost" [disabled]="saving()" (click)="descartar()">Descartar</app-button>
+        }
+        <app-button variant="primary" [disabled]="cambios().length === 0" [loading]="saving()" (click)="guardar()">
+          Guardar destinatarios
+        </app-button>
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="admin-state">
+      <app-spinner label="Cargando destinatarios" />
+      <span>Cargando destinatarios…</span>
+    </div>
+  } @else if (loadError()) {
+    <div class="admin-state admin-state-error" role="alert">
+      <svg lucideCircleAlert [size]="20" aria-hidden="true"></svg>
+      <span>{{ loadError() }}</span>
+      <app-button variant="secondary" (click)="cargar()">Reintentar</app-button>
+    </div>
+  } @else {
+    <ul class="sla-lista">
+      @for (evento of eventos(); track evento.evento) {
+        <li class="destinatario-fila" [class.sla-fila-modificada]="modificado(evento)">
+          <div class="sla-fila-texto">
+            <span class="sla-etiqueta" [id]="'evento-' + evento.evento">{{ evento.etiqueta }}</span>
+            <span class="destinatario-descripcion">{{ evento.descripcion }}</span>
+            <span class="sla-meta">
+              @if (evento.modificado_por && evento.fecha_modificacion) {
+                Cambiado por {{ evento.modificado_por }} · {{ evento.fecha_modificacion | date: 'dd/MM/yyyy HH:mm' }}
+              } @else {
+                Valor inicial
+              }
+            </span>
+          </div>
+
+          <div class="destinatario-roles" role="group" [attr.aria-labelledby]="'evento-' + evento.evento">
+            @for (rol of roles(); track rol.id_rol) {
+              <button
+                type="button"
+                class="rol-chip"
+                [class.rol-chip-activo]="marcado(evento, rol)"
+                [attr.aria-pressed]="marcado(evento, rol)"
+                [disabled]="!canUpdate() || saving()"
+                (click)="alternar(evento, rol)"
+              >
+                {{ rol.nombre }}
+              </button>
+            }
+            @if (seleccion(evento).length === 0) {
+              <span class="destinatario-vacio">Nadie recibe este correo</span>
+            }
+          </div>
+        </li>
+      }
+
+      <li class="destinatario-fila destinatario-fija">
+        <div class="sla-fila-texto">
+          <span class="sla-etiqueta">Orden de trabajo recibida</span>
+          <span class="destinatario-descripcion">
+            Cuando una OT entra a la cola de una especialidad o se asigna a una persona.
+          </span>
+        </div>
+        <div class="destinatario-roles">
+          <span class="destinatario-automatico">Miembros de la especialidad asignada (automático)</span>
+        </div>
+      </li>
+    </ul>
+  }
+</section>

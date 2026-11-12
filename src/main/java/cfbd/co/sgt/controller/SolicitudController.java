@@ -103,7 +103,7 @@ public class SolicitudController {
     @PostMapping("/{id}/generar-requerimiento")
     public ResponseEntity<RequerimientoResponse> generarRequerimientoDesdeSolicitud(
             @PathVariable UUID id,
-            @RequestBody(required = false) GenerarRequerimientoRequest request) {
+            @Valid @RequestBody(required = false) GenerarRequerimientoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(solicitudService.generarRequerimientoDesdeSolicitud(id, request));
     }

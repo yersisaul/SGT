@@ -21,3 +21,17 @@ ALTER TABLE orden ALTER COLUMN id_usuario DROP NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_orden_cola ON orden (id_especialidad) WHERE id_usuario IS NULL AND fecha_cierre IS NULL;
 CREATE INDEX IF NOT EXISTS idx_asignacion_orden_orden_fecha ON asignacion_orden (id_orden, fecha);
 CREATE INDEX IF NOT EXISTS idx_asignacion_orden_tipo_fecha ON asignacion_orden (tipo, fecha);
+
+-- Textos libres de negocio sin el tope de varchar(255) (mejora 2026-11-12):
+-- ddl-auto=update no ensancha columnas existentes. varchar -> text no
+-- reescribe la tabla y sobre una columna ya TEXT no hace nada (idempotente).
+-- El límite funcional (10.000 caracteres) lo valida el DTO (LimitesTexto).
+ALTER TABLE solicitud ALTER COLUMN descripcion TYPE TEXT;
+ALTER TABLE requerimiento ALTER COLUMN descripcion TYPE TEXT;
+ALTER TABLE aprobacion ALTER COLUMN comentario TYPE TEXT;
+ALTER TABLE derivacion ALTER COLUMN motivo TYPE TEXT;
+ALTER TABLE derivacion ALTER COLUMN observacion TYPE TEXT;
+ALTER TABLE historial_solicitud ALTER COLUMN comentario TYPE TEXT;
+ALTER TABLE historial_requerimiento ALTER COLUMN comentario TYPE TEXT;
+ALTER TABLE historial_orden ALTER COLUMN comentario TYPE TEXT;
+ALTER TABLE asignacion_orden ALTER COLUMN motivo TYPE TEXT;

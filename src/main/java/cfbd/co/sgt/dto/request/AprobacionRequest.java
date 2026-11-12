@@ -15,7 +15,7 @@ public class AprobacionRequest {
     /** Obligatorio: un nulo antes se interpretaba como rechazo y se persistía nulo. */
     @NotNull
     private Boolean aprobado;
-    @Size(max = 255)
+    @Size(max = LimitesTexto.TEXTO_LARGO)
     private String comentario;
     private String url_adjunto;
     /**

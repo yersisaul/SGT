@@ -41,10 +41,10 @@ public class Derivacion {
     @Column(name = "fecha_derivacion")
     private Instant fecha_derivacion;
 
-    @Column (name = "motivo")
+    @Column (name = "motivo", columnDefinition = "TEXT")
     private String motivo;
 
-    @Column (name = "observacion") 
+    @Column (name = "observacion", columnDefinition = "TEXT")
     private String observacion;
 
 }

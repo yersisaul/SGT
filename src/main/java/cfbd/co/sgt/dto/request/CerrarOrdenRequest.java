@@ -1,5 +1,6 @@
 package cfbd.co.sgt.dto.request;
 
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,5 +8,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CerrarOrdenRequest {
+    @Size(max = LimitesTexto.TEXTO_LARGO)
     private String comentario;
 }

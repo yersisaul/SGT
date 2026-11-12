@@ -67,7 +67,7 @@ public class AsignacionOrden {
     @JoinColumn(name = "id_usuario_actor", nullable = false)
     private Usuario usuario_actor;
 
-    @Column(name = "motivo", length = 1000)
+    @Column(name = "motivo", columnDefinition = "TEXT")
     private String motivo;
 
     @Column(name = "fecha", nullable = false)

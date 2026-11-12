@@ -38,6 +38,12 @@
         "
       />
 
+      @if (!esWeb) {
+        <a class="login-olvido" routerLink="/recuperar" [queryParams]="{ email: form.controls.email.value || null }">
+          ¿Olvidaste tu contraseña?
+        </a>
+      }
+
       @if (errorMessage()) {
         <div class="login-error" role="alert">{{ errorMessage() }}</div>
       }
@@ -49,6 +55,8 @@
   </app-card>
   @if (esWeb) {
     <a class="login-alterno" routerLink="/login">Ir al Sistema de Gestión de Tickets</a>
+  } @else {
+    <p class="login-alterno">¿No tienes cuenta? <a class="login-registro" routerLink="/registro">Regístrate</a></p>
   }
   <p class="login-version">{{ contexto.pie }} v{{ version }}</p>
 </div>

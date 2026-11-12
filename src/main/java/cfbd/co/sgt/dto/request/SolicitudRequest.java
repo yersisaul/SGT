@@ -22,7 +22,7 @@ public class SolicitudRequest {
     @Size(max = 255)
     private String prioridad;
     @NotBlank
-    @Size(max = 255)
+    @Size(max = LimitesTexto.TEXTO_LARGO)
     private String descripcion;
     /** Ignorado: el adjunto se sube por /api/archivos/solicitudes/{id}. */
     private String url_adjunto;

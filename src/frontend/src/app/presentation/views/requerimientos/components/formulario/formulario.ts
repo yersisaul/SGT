@@ -1,5 +1,6 @@
 import { Component, OnInit, effect, input, output, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TEXTO_LARGO } from '../../../../../core/config/limites-texto';
 
 import { EspecialidadCatalogo, EstadoCatalogo } from '../../../../../core/models/catalogo.model';
 import { RequerimientoRequest, RequerimientoResponse } from '../../../../../core/models/requerimiento.model';
@@ -49,7 +50,7 @@ export class Formulario implements OnInit {
   protected readonly form = new FormGroup<RequerimientoForm>({
     id_especialidad: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     id_estado: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    descripcion: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] }),
+    descripcion: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(TEXTO_LARGO)] }),
   });
 
   protected readonly imagenControl = new FormControl<File | null>(null);

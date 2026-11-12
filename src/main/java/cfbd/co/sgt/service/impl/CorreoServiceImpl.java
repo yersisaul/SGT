@@ -9,11 +9,13 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
@@ -56,24 +58,53 @@ public class CorreoServiceImpl implements CorreoService {
             log.info("Correo deshabilitado (MAIL_ENABLED=false): '{}' a {} destinatario(s) no se envía.", asunto, unicos.size());
             return;
         }
-        Context contexto = new Context();
-        contexto.setVariables(variables);
-        contexto.setVariable("urlFrontend", urlFrontend);
-        String html = templateEngine.process(CARPETA_PLANTILLAS + plantilla, contexto);
+        String html = html(plantilla, variables);
         for (String destinatario : unicos) {
             try {
-                MimeMessage mensaje = mailSender.createMimeMessage();
-                MimeMessageHelper helper = new MimeMessageHelper(mensaje, false, StandardCharsets.UTF_8.name());
-                helper.setFrom(remitente);
-                helper.setTo(destinatario);
-                helper.setSubject(asunto);
-                helper.setText(html, true);
-                mailSender.send(mensaje);
+                enviarUno(destinatario, asunto, html);
             } catch (MessagingException | MailException e) {
                 // Un fallo de SMTP no debe afectar al flujo: se registra y se sigue con el resto.
                 log.warn("No se pudo enviar el correo '{}': {}", asunto, e.getMessage());
             }
         }
         log.info("Correo '{}' enviado a {} destinatario(s).", asunto, unicos.size());
+    }
+
+    @Override
+    public boolean correoHabilitado() {
+        return habilitado;
+    }
+
+    @Override
+    public void enviarAhora(String destinatario, String asunto, String plantilla, Map<String, Object> variables) {
+        if (!habilitado) {
+            log.warn("Correo deshabilitado (MAIL_ENABLED=false): '{}' no se puede enviar.", asunto);
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "El envío de correos no está disponible. Comunícate con el Administrador.");
+        }
+        try {
+            enviarUno(destinatario, asunto, html(plantilla, variables));
+        } catch (MessagingException | MailException e) {
+            log.warn("No se pudo enviar el correo '{}': {}", asunto, e.getMessage());
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.");
+        }
+    }
+
+    private String html(String plantilla, Map<String, Object> variables) {
+        Context contexto = new Context();
+        contexto.setVariables(variables);
+        contexto.setVariable("urlFrontend", urlFrontend);
+        return templateEngine.process(CARPETA_PLANTILLAS + plantilla, contexto);
+    }
+
+    private void enviarUno(String destinatario, String asunto, String html) throws MessagingException {
+        MimeMessage mensaje = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mensaje, false, StandardCharsets.UTF_8.name());
+        helper.setFrom(remitente);
+        helper.setTo(destinatario);
+        helper.setSubject(asunto);
+        helper.setText(html, true);
+        mailSender.send(mensaje);
     }
 }

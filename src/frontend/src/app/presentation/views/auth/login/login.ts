@@ -72,7 +72,11 @@ export class Login {
   }
 
   protected readonly form = new FormGroup<LoginForm>({
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    // Precargado al volver del registro (/registro → /?email=...).
+    email: new FormControl(this.route.snapshot.queryParamMap.get('email') ?? '', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
