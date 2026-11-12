@@ -27,7 +27,7 @@ import cfbd.co.sgt.service.CorreoService;
 /**
  * Correos de los hitos configurables (mejora 2026-11-12): nuevo usuario,
  * nueva Solicitud y Requerimiento por aprobar, a los usuarios habilitados de
- * los roles elegidos en "Tiempos de SLA". Solo tras el commit, para no avisar
+ * los roles elegidos en "Configuraciones". Solo tras el commit, para no avisar
  * algo que luego se revierte.
  */
 @Component

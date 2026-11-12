@@ -59,15 +59,23 @@ public class CorreoServiceImpl implements CorreoService {
             return;
         }
         String html = html(plantilla, variables);
+        // Un mensaje por destinatario: un correo inválido o rechazado por el
+        // SMTP no impide que les llegue a los demás.
+        int fallidos = 0;
         for (String destinatario : unicos) {
             try {
                 enviarUno(destinatario, asunto, html);
-            } catch (MessagingException | MailException e) {
-                // Un fallo de SMTP no debe afectar al flujo: se registra y se sigue con el resto.
-                log.warn("No se pudo enviar el correo '{}': {}", asunto, e.getMessage());
+            } catch (MessagingException | RuntimeException e) {
+                fallidos++;
+                log.warn("No se pudo enviar el correo '{}' a {}: {}", asunto, destinatario, e.getMessage());
             }
         }
-        log.info("Correo '{}' enviado a {} destinatario(s).", asunto, unicos.size());
+        if (fallidos == 0) {
+            log.info("Correo '{}' enviado a {} destinatario(s).", asunto, unicos.size());
+        } else {
+            log.warn("Correo '{}' enviado a {} de {} destinatario(s); {} fallaron.", asunto,
+                    unicos.size() - fallidos, unicos.size(), fallidos);
+        }
     }
 
     @Override

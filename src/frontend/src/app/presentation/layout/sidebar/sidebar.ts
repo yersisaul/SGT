@@ -81,7 +81,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     permission: 'especialidad.read',
   },
   { label: 'Estados', route: '/app/administracion/estados', icon: 'estados', permission: 'estado.read' },
-  { label: 'Tiempos de SLA', route: '/app/administracion/sla', icon: 'sla', permission: 'sla.read' },
+  { label: 'Configuraciones', route: '/app/administracion/sla', icon: 'sla', permission: 'sla.read' },
 ];
 
 @Component({

@@ -21,7 +21,7 @@ interface GrupoSla {
 }
 
 /**
- * Tiempos de SLA editables por el Administrador (observación 2026-10-19).
+ * Configuraciones (antes "Tiempos de SLA"): SLA editables por el Administrador (observación 2026-10-19) y destinatarios de correo.
  * El cambio aplica de inmediato a los cálculos de límite, a los KPI y al
  * aviso por correo de Requerimientos vencidos.
  */

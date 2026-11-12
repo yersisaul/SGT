@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Hitos del proceso de atención que envían correo a los usuarios de uno o
- * varios roles configurables desde "Tiempos de SLA" (mejora 2026-11-12). Los
+ * varios roles configurables desde "Configuraciones" (mejora 2026-11-12). Los
  * avisos de OT a Operaciones no están aquí: van a los miembros de la
  * especialidad que recibe la OT (CorreoOrdenListener).
  */

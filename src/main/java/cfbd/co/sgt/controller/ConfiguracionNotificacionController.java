@@ -15,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Destinatarios de los correos por hito, en la misma pantalla que los SLA
- * ("Tiempos de SLA"): por eso usa los permisos sla.read / sla.update.
+ * ("Configuraciones"): por eso usa los permisos sla.read / sla.update.
  */
 @RestController
 @RequestMapping("/api/configuracion/notificaciones")
