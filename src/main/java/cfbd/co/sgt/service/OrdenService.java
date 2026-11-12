@@ -1,5 +1,7 @@
 package cfbd.co.sgt.service;
 
+import cfbd.co.sgt.dto.request.NotaOrdenRequest;
+import cfbd.co.sgt.dto.response.NotaOrdenResponse;
 import cfbd.co.sgt.dto.request.CerrarOrdenRequest;
 import cfbd.co.sgt.dto.request.OrdenRequest;
 import cfbd.co.sgt.dto.response.OrdenResponse;
@@ -20,4 +22,11 @@ public interface OrdenService {
     OrdenResponse subirAdjunto(UUID id, MultipartFile file);
     String obtenerReferenciaAdjunto(UUID id);
     OrdenResponse eliminarAdjunto(UUID id);
+
+    /** Bitácora de atención (observación 2026-11-12). */
+    List<NotaOrdenResponse> listarNotas(UUID id);
+    NotaOrdenResponse agregarNota(UUID id, NotaOrdenRequest request);
+
+    /** Adjunto de la Solicitud (deSolicitud=true) o del Requerimiento de origen de la OT. */
+    String obtenerReferenciaAdjuntoOrigen(UUID id, boolean deSolicitud);
 }

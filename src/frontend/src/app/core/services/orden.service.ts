@@ -10,6 +10,7 @@ import {
   CerrarOrdenRequest,
   OrdenEscaladaResponse,
   HistorialOrdenResponse,
+  NotaOrdenResponse,
   OrdenRequest,
   OrdenResponse,
   ReasignarOrdenRequest,
@@ -44,6 +45,16 @@ export class OrdenService {
    * aparte, vía ArchivoService. */
   editar(id: string, request: OrdenRequest): Observable<OrdenResponse> {
     return this.http.put<OrdenResponse>(`${this.apiBaseUrl}/ordenes/${id}`, request);
+  }
+
+  /** Bitácora de atención de la OT (orden.read). */
+  listarNotas(id: string): Observable<NotaOrdenResponse[]> {
+    return this.http.get<NotaOrdenResponse[]>(`${this.apiBaseUrl}/ordenes/${id}/notas`);
+  }
+
+  /** Agrega una nota (orden.update; ejecutor o alcance global, OT abierta). */
+  agregarNota(id: string, texto: string): Observable<NotaOrdenResponse> {
+    return this.http.post<NotaOrdenResponse>(`${this.apiBaseUrl}/ordenes/${id}/notas`, { texto });
   }
 
   eliminar(id: string): Observable<void> {

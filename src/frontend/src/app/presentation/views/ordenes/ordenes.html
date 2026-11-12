@@ -203,6 +203,61 @@
       } @else {
         <p class="ficha-nota">Esta orden no tiene un origen registrado.</p>
       }
+      @if (view.raw.url_adjunto_solicitud || view.raw.url_adjunto_requerimiento) {
+        <div class="ficha-origen-adjuntos">
+          @if (view.raw.url_adjunto_solicitud) {
+            <button type="button" class="ficha-link" (click)="verAdjunto(view.raw.url_adjunto_solicitud)">
+              Ver adjunto de la solicitud
+            </button>
+          }
+          @if (view.raw.url_adjunto_requerimiento) {
+            <button type="button" class="ficha-link" (click)="verAdjunto(view.raw.url_adjunto_requerimiento)">
+              Ver adjunto del requerimiento
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="ficha-historial">
+      <h3 class="ficha-historial-title">Detalle de la atención</h3>
+      @if (puedeAnotar()) {
+        <div class="field">
+          <label for="nota-texto" class="field-label">Nueva nota</label>
+          <textarea
+            id="nota-texto"
+            class="textarea"
+            maxlength="10000"
+            rows="4"
+            [ngModel]="notaTexto()"
+            (ngModelChange)="notaTexto.set($event)"
+            placeholder="Qué se revisó, qué se hizo, con quién se validó…"
+          ></textarea>
+          @if (notaError()) {
+            <div class="confirm-error nota-error" role="alert">{{ notaError() }}</div>
+          }
+          <div class="nota-acciones">
+            <app-button
+              variant="secondary"
+              [disabled]="!notaTexto().trim()"
+              [loading]="notaSubmitting()"
+              (click)="agregarNota()"
+            >Agregar nota</app-button>
+          </div>
+        </div>
+      }
+      @if (notas().length === 0) {
+        <p class="ficha-nota">Aún no hay notas de la atención.</p>
+      } @else {
+        <ol class="ficha-historial-list">
+          @for (nota of notas(); track nota.id_nota_orden) {
+            <li class="ficha-historial-item">
+              <div class="ficha-historial-fecha">{{ nota.nombre_autor }} · {{ nota.fecha | date: 'd MMM yyyy, HH:mm' }}</div>
+              <p class="ficha-historial-comentario nota-texto">{{ nota.texto }}</p>
+            </li>
+          }
+        </ol>
+      }
     </div>
 
     @if (acciones(); as a) {
@@ -306,7 +361,11 @@
 <app-dialog variant="modal" title="Eliminar orden" [open]="confirmTarget() !== null" (closed)="cancelDelete()">
   @if (confirmTarget(); as target) {
     <p class="confirm-text">
-      ¿Seguro que deseas eliminar la orden <strong>{{ target.numeroOrden }}</strong>? Esta acción no se puede deshacer.
+      ¿Seguro que deseas eliminar la orden <strong>{{ target.numeroOrden }}</strong>? Dejará de aparecer en
+      bandejas, listados e indicadores; su historial queda guardado como auditoría.
+      @if (!target.fecha_cierre && (target.id_solicitud || target.id_requerimiento)) {
+        Como sigue abierta, su origen vuelve al punto de despacho para generar otra orden si hace falta.
+      }
     </p>
     <div class="confirm-actions">
       <app-button variant="secondary" (click)="cancelDelete()">Cancelar</app-button>

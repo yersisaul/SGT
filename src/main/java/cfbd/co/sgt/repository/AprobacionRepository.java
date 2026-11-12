@@ -27,4 +27,8 @@ public interface AprobacionRepository extends JpaRepository<Aprobacion, UUID>  {
     @Query("select a.requerimiento.id_requerimiento, min(a.fecha_aprobacion) from Aprobacion a "
             + "where a.requerimiento.id_requerimiento in :idsRequerimiento group by a.requerimiento.id_requerimiento")
     List<Object[]> primeraDecision(@Param("idsRequerimiento") Collection<UUID> idsRequerimiento);
+
+    // Excluye las de un Requerimiento eliminado (borrado lógico, decisión 2026-11-12).
+    @Query("select x from Aprobacion x join x.requerimiento p where p.eliminado_en is null")
+    List<Aprobacion> findVigentes();
 }

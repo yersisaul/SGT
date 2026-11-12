@@ -31,6 +31,10 @@ public interface RequerimientoRepository extends  JpaRepository<Requerimiento, U
     @Query("select case when count(r) > 0 then true else false end from Requerimiento r where r.solicitud.id_solicitud = :idSolicitud")
     boolean existsBySolicitud(@Param("idSolicitud") UUID idSolicitud);
 
+    // Requerimientos generados desde una Solicitud (borrado lógico en cascada).
+    @Query("select r from Requerimiento r where r.solicitud.id_solicitud = :idSolicitud")
+    List<Requerimiento> findBySolicitud(@Param("idSolicitud") UUID idSolicitud);
+
     // KPI SLA de atención: Solicitudes que fueron fuera de contrato (generaron RQ).
     @Query("select r.solicitud.id_solicitud from Requerimiento r where r.solicitud.id_solicitud in :idsSolicitud")
     List<UUID> findIdsSolicitudConRequerimiento(@Param("idsSolicitud") Collection<UUID> idsSolicitud);

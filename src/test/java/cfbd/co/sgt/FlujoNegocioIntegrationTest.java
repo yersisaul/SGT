@@ -465,8 +465,10 @@ class FlujoNegocioIntegrationTest {
         perform(post("/api/aprobaciones"), tokenAdministrador,
                 Map.of("id_requerimiento", idRequerimientoPendiente.toString()), status().isBadRequest());
 
-        // AC-039: una Solicitud con historial no se borra.
-        perform(delete("/api/solicitudes/" + idSolicitudBajoContrato), tokenAdministrador, null, status().isConflict());
+        // AC-039 (revisado 2026-11-12): con historial ya no se bloquea; el
+        // borrado lógico en cascada se prueba en EliminacionYNotasIntegrationTest.
+        // El Cliente no tiene solicitud.delete: eliminar sigue prohibido.
+        perform(delete("/api/solicitudes/" + idSolicitudBajoContrato), tokenCliente2, null, status().isForbidden());
     }
 
     // ---------- FASE 9: validaciones de equipos (etapa 2) ----------

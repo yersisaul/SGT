@@ -149,7 +149,7 @@ public class AprobacionServiceImpl implements AprobacionService {
 
     @Override
     public List<AprobacionResponse> listarAprobaciones() {
-        return aprobacionRepository.findAll().stream()
+        return aprobacionRepository.findVigentes().stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }

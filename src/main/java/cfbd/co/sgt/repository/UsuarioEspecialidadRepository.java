@@ -35,4 +35,9 @@ public interface UsuarioEspecialidadRepository extends JpaRepository<UsuarioEspe
     @Modifying
     @Query("delete from UsuarioEspecialidad ue where ue.especialidad.id_especialidad = :idEspecialidad")
     void deleteByEspecialidad(@Param("idEspecialidad") UUID idEspecialidad);
+
+    // Al eliminar un usuario sale de todos sus equipos.
+    @Modifying
+    @Query("delete from UsuarioEspecialidad ue where ue.usuario.id_usuario = :idUsuario")
+    void deleteByUsuario(@Param("idUsuario") UUID idUsuario);
 }

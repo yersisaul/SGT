@@ -154,8 +154,10 @@
 <app-dialog variant="modal" title="Eliminar usuario" [open]="confirmTarget() !== null" (closed)="cancelDelete()">
   @if (confirmTarget(); as target) {
     <p class="confirm-text">
-      ¿Seguro que deseas eliminar al usuario <strong>{{ target.nombres }} {{ target.apellidos }}</strong>? Si tiene
-      solicitudes, requerimientos u órdenes registradas a su nombre, el sistema rechazará la eliminación.
+      ¿Seguro que deseas eliminar al usuario <strong>{{ target.nombres }} {{ target.apellidos }}</strong>? No podrá
+      volver a iniciar sesión, sale de sus equipos y su correo queda libre para una cuenta nueva. Sus solicitudes,
+      órdenes e historial se conservan con su nombre; las órdenes que tenga abiertas vuelven a su especialidad como
+      <strong>Devuelta</strong> para que el responsable las reasigne.
     </p>
     @if (deleteError()) {
       <div class="confirm-error" role="alert">{{ deleteError() }}</div>

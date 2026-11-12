@@ -1,6 +1,7 @@
 package cfbd.co.sgt.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,6 +14,7 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import java.time.Instant;
 
 @Entity
+@SQLRestriction("eliminado_en IS NULL")
 @Table(name = "solicitud")
 @Getter
 @Setter 
@@ -60,6 +62,16 @@ public class Solicitud {
 
     @Column (name = "url_adjunto")
     private String url_adjunto;
+
+    // Borrado lógico (decisión 2026-11-12): eliminar no borra la fila, la
+    // marca. @SQLRestriction la oculta de toda consulta JPA; el historial y la
+    // auditoría se conservan.
+    @Column (name = "eliminado_en")
+    private Instant eliminado_en;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario_eliminado", nullable = true)
+    private Usuario usuario_eliminado;
 
     // Relación con la entidad Derivacion (una solicitud puede tener muchas derivaciones)
     @OneToMany(mappedBy = "solicitud", fetch = FetchType.LAZY)

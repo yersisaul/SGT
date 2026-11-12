@@ -21,6 +21,7 @@ import { Button } from '../../../shared/components/button/button';
 import { Dialog } from '../../../shared/components/dialog/dialog';
 import { Select, SelectOption } from '../../../shared/components/select/select';
 import { Spinner } from '../../../shared/components/spinner/spinner';
+import { ImpactoEliminacionResponse } from '../../../core/models/eliminacion.model';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { extractApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { estadoOrderRank } from '../../../shared/utils/estado-order.util';
@@ -106,6 +107,8 @@ export class Solicitudes {
   protected readonly formSubmitting = signal(false);
 
   protected readonly confirmTarget = signal<SolicitudResponse | null>(null);
+  /** Borrado lógico en cascada: RQ/OT que también se eliminan (null mientras carga). */
+  protected readonly impacto = signal<ImpactoEliminacionResponse | null>(null);
   protected readonly deleteSubmitting = signal(false);
 
   // Al despachar (OT o RQ) el Despachador confirma o cambia la especialidad
@@ -340,6 +343,11 @@ export class Solicitudes {
 
   protected requestDelete(solicitud: SolicitudResponse): void {
     this.confirmTarget.set(solicitud);
+    this.impacto.set(null);
+    this.solicitudService.impactoEliminacion(solicitud.id_solicitud).subscribe({
+      next: (impacto) => this.impacto.set(impacto),
+      error: () => this.impacto.set({ requerimientos: [], ordenes: [], ordenesAbiertas: [] }),
+    });
   }
 
   protected cancelDelete(): void {

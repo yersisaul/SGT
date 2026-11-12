@@ -1,5 +1,6 @@
 package cfbd.co.sgt.service;
 
+import cfbd.co.sgt.dto.response.ImpactoEliminacionResponse;
 import cfbd.co.sgt.dto.request.GenerarOrdenRequest;
 import cfbd.co.sgt.dto.request.GenerarRequerimientoRequest;
 import cfbd.co.sgt.dto.request.SolicitudRequest;
@@ -19,6 +20,8 @@ public interface SolicitudService {
     Optional<SolicitudResponse> buscarSolicitudPorId(UUID id);
     Optional<SolicitudResponse> buscarSolicitudPorNumero(String numeroSolicitud);
     void eliminarSolicitud(UUID id);
+    /** Requerimientos y OT que también se eliminarían (confirmación del frontend). */
+    ImpactoEliminacionResponse impactoEliminacion(UUID id);
     ResumenEstadosResponse obtenerResumenPorEstado();
     OrdenResponse generarOrdenDesdeSolicitud(UUID idSolicitud, GenerarOrdenRequest request);
     RequerimientoResponse generarRequerimientoDesdeSolicitud(UUID idSolicitud, GenerarRequerimientoRequest request);

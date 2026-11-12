@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import cfbd.co.sgt.dto.request.CerrarOrdenRequest;
+import cfbd.co.sgt.dto.request.NotaOrdenRequest;
+import cfbd.co.sgt.dto.response.NotaOrdenResponse;
 import cfbd.co.sgt.dto.request.OrdenRequest;
 import cfbd.co.sgt.dto.request.AsignarOrdenRequest;
 import cfbd.co.sgt.dto.request.ReasignarOrdenRequest;
@@ -73,6 +75,21 @@ public class OrdenController {
     public ResponseEntity<Void> deleteOrden(@PathVariable UUID id) {
         ordenService.eliminarOrden(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Bitácora de atención (observación 2026-11-12). Leer: quien ve la OT;
+    // escribir: el ejecutor o quien ve todas las OT (validado en el Service).
+    @PreAuthorize("hasAuthority('orden.read')")
+    @GetMapping("/{id}/notas")
+    public List<NotaOrdenResponse> getNotas(@PathVariable UUID id) {
+        return ordenService.listarNotas(id);
+    }
+
+    @PreAuthorize("hasAuthority('orden.update')")
+    @PostMapping("/{id}/notas")
+    public ResponseEntity<NotaOrdenResponse> createNota(@PathVariable UUID id,
+                                                        @Valid @RequestBody NotaOrdenRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ordenService.agregarNota(id, request));
     }
 
     // Cierre de OT: operación de negocio específica (fecha_cierre + estado

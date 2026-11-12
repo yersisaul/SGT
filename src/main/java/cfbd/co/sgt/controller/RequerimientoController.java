@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import cfbd.co.sgt.dto.response.ImpactoEliminacionResponse;
 import cfbd.co.sgt.dto.request.GenerarOrdenRequest;
 import cfbd.co.sgt.dto.request.RequerimientoRequest;
 import cfbd.co.sgt.dto.response.OrdenResponse;
@@ -72,6 +73,13 @@ public class RequerimientoController {
     public ResponseEntity<RequerimientoResponse> updateRequerimiento(@Valid @RequestBody RequerimientoRequest request,
                                                                       @PathVariable UUID id) {
         return ResponseEntity.status(HttpStatus.OK).body(requerimientoService.editarRequerimiento(request, id));
+    }
+
+    // OT que arrastraría el borrado lógico en cascada.
+    @PreAuthorize("hasAuthority('requerimiento.delete')")
+    @GetMapping("/{id}/impacto-eliminacion")
+    public ImpactoEliminacionResponse getImpactoEliminacion(@PathVariable UUID id) {
+        return requerimientoService.impactoEliminacion(id);
     }
 
     @PreAuthorize("hasAuthority('requerimiento.delete')")

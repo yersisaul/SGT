@@ -84,7 +84,7 @@ public class EquipoEspecialidadServiceImpl implements EquipoEspecialidadService 
     }
 
     private UsuarioEspecialidad crearPertenencia(Especialidad especialidad, MiembroEspecialidadRequest miembro) {
-        Usuario usuario = usuarioRepository.findById(miembro.getId_usuario())
+        Usuario usuario = usuarioRepository.findActivoById(miembro.getId_usuario())
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario not found"));
         boolean puedeEjecutar = usuario.getRol().getRolPermisos().stream()
                 .anyMatch(rolPermiso -> PERMISO_MIEMBRO.equals(rolPermiso.getPermiso().getCodigo()));

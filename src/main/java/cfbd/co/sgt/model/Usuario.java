@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.Builder;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +53,14 @@ public class Usuario {
     @Column(name = "habilitado", nullable = false, columnDefinition = "BOOLEAN NOT NULL DEFAULT TRUE")
     @Builder.Default
     private boolean habilitado = true;
+
+    // Borrado lógico + anonimización (decisión 2026-11-12, patrón "Former
+    // user"): la fila se conserva para que historiales, Solicitudes y OT sigan
+    // mostrando quién actuó; el correo se libera y la cuenta no inicia sesión.
+    // Sin @SQLRestriction a propósito: las relaciones @ManyToOne de la
+    // auditoría deben poder cargar al usuario eliminado.
+    @Column(name = "eliminado_en")
+    private Instant eliminado_en;
 
     // Relación con la entidad Aprobacion (un usuario puede tener muchas aprobaciones)
     @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)

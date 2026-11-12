@@ -20,6 +20,8 @@ import java.util.HashMap;
 import cfbd.co.sgt.dto.request.GenerarOrdenRequest;
 import cfbd.co.sgt.dto.request.RequerimientoRequest;
 import cfbd.co.sgt.dto.response.EstadoCantidadResponse;
+import cfbd.co.sgt.dto.response.ImpactoEliminacionResponse;
+import cfbd.co.sgt.service.BorradoLogicoService;
 import cfbd.co.sgt.dto.response.OrdenResponse;
 import cfbd.co.sgt.dto.response.RequerimientoResponse;
 import cfbd.co.sgt.dto.response.ResumenEstadosResponse;
@@ -70,6 +72,9 @@ public class RequerimientoServiceImpl implements RequerimientoService {
 
     @Autowired
     private RequerimientoRepository requerimientoRepository;
+
+    @Autowired
+    private BorradoLogicoService borradoLogico;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -201,15 +206,18 @@ public class RequerimientoServiceImpl implements RequerimientoService {
         Requerimiento requerimiento = requerimientoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Requerimiento not found"));
         // Sin alcance global solo se borra lo que el actor puede ver (CLAUDE §6.5).
+        Usuario actor = usuarioActual.obtener();
+        autorizacion.exigirVisible(actor, requerimiento);
+        // Borrado lógico en cascada hacia sus OT (decisión 2026-11-12).
+        borradoLogico.eliminar(requerimiento, actor);
+    }
+
+    @Override
+    public ImpactoEliminacionResponse impactoEliminacion(UUID id) {
+        Requerimiento requerimiento = requerimientoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Requerimiento not found"));
         autorizacion.exigirVisible(usuarioActual.obtener(), requerimiento);
-        // Con historial, aprobación u OT forma parte de la auditoría del flujo.
-        if (historialRequerimientoRepository.existsByPadre(id)
-                || !requerimiento.getAprobaciones().isEmpty()
-                || ordenRepository.existsByRequerimiento(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "No se puede eliminar un Requerimiento con historial, aprobación u Orden asociada.");
-        }
-        requerimientoRepository.delete(requerimiento);
+        return borradoLogico.impacto(requerimiento);
     }
 
     @Override

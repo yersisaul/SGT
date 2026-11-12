@@ -167,6 +167,20 @@ public class ArchivoController {
         return construirDescarga(ordenService.obtenerReferenciaAdjunto(id));
     }
 
+    // Adjuntos del origen de la OT (observación 2026-11-12): basta con ver la
+    // OT; no exige solicitud.read ni requerimiento.read sobre el origen.
+    @PreAuthorize("hasAuthority('orden.read')")
+    @GetMapping("/ordenes/{id}/adjunto-solicitud")
+    public ResponseEntity<Resource> descargarAdjuntoSolicitudDeOrden(@PathVariable UUID id) {
+        return construirDescarga(ordenService.obtenerReferenciaAdjuntoOrigen(id, true));
+    }
+
+    @PreAuthorize("hasAuthority('orden.read')")
+    @GetMapping("/ordenes/{id}/adjunto-requerimiento")
+    public ResponseEntity<Resource> descargarAdjuntoRequerimientoDeOrden(@PathVariable UUID id) {
+        return construirDescarga(ordenService.obtenerReferenciaAdjuntoOrigen(id, false));
+    }
+
     @PreAuthorize("hasAuthority('orden.update')")
     @DeleteMapping("/ordenes/{id}")
     public ResponseEntity<OrdenResponse> eliminarAdjuntoOrden(@PathVariable UUID id) {

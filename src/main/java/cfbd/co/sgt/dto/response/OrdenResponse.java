@@ -21,5 +21,9 @@ public class OrdenResponse {
     private Instant fecha_registro;
     private Instant fecha_cierre;
     private String url_adjunto;
+    /** Adjunto de la Solicitud de origen (directa o vía RQ), servido por la OT. */
+    private String url_adjunto_solicitud;
+    /** Adjunto del Requerimiento de origen, servido por la OT. */
+    private String url_adjunto_requerimiento;
 }
 

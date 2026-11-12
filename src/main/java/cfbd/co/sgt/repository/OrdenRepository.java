@@ -67,6 +67,18 @@ public interface OrdenRepository extends JpaRepository<Orden, UUID> {
             + "where s.id_solicitud = :idSolicitud or rs.id_solicitud = :idSolicitud")
     boolean existsPorSolicitudDirectaOIndirecta(@Param("idSolicitud") UUID idSolicitud);
 
+    // OT que arrastra el borrado lógico de una Solicitud (directas o vía su Requerimiento).
+    @Query("select distinct o from Orden o left join o.solicitud s left join o.requerimiento r left join r.solicitud rs "
+            + "where s.id_solicitud = :idSolicitud or rs.id_solicitud = :idSolicitud")
+    List<Orden> findPorSolicitudDirectaOIndirecta(@Param("idSolicitud") UUID idSolicitud);
+
+    @Query("select o from Orden o where o.requerimiento.id_requerimiento = :idRequerimiento")
+    List<Orden> findByRequerimiento(@Param("idRequerimiento") UUID idRequerimiento);
+
+    // OT abiertas de un ejecutor (al eliminar al usuario vuelven a su especialidad).
+    @Query("select o from Orden o where o.usuario.id_usuario = :idUsuario and o.fecha_cierre is null")
+    List<Orden> findAbiertasDeEjecutor(@Param("idUsuario") UUID idUsuario);
+
     // ---- KPIs (PRD E6) ----
     @Query("select o from Orden o where o.fecha_registro >= :desde and o.fecha_registro < :hasta")
     List<Orden> findRegistradasEntre(@Param("desde") Instant desde, @Param("hasta") Instant hasta);

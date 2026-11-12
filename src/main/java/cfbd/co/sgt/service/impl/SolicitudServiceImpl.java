@@ -21,6 +21,8 @@ import cfbd.co.sgt.dto.request.GenerarOrdenRequest;
 import cfbd.co.sgt.dto.request.GenerarRequerimientoRequest;
 import cfbd.co.sgt.dto.request.SolicitudRequest;
 import cfbd.co.sgt.dto.response.EstadoCantidadResponse;
+import cfbd.co.sgt.dto.response.ImpactoEliminacionResponse;
+import cfbd.co.sgt.service.BorradoLogicoService;
 import cfbd.co.sgt.dto.response.OrdenResponse;
 import cfbd.co.sgt.dto.response.RequerimientoResponse;
 import cfbd.co.sgt.dto.response.ResumenEstadosResponse;
@@ -80,6 +82,9 @@ public class SolicitudServiceImpl implements SolicitudService {
 
     @Autowired
     private SolicitudRepository solicitudRepository;
+
+    @Autowired
+    private BorradoLogicoService borradoLogico;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -218,17 +223,19 @@ public class SolicitudServiceImpl implements SolicitudService {
         Solicitud solicitud = solicitudRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Solicitud not found"));
         // Sin alcance global solo se borra lo que el actor puede ver (CLAUDE §6.5).
+        Usuario actor = usuarioActual.obtener();
+        autorizacion.exigirVisible(actor, solicitud);
+        // Borrado lógico en cascada (decisión 2026-11-12): ya no se bloquea por
+        // historial; el permiso solicitud.delete decide y la auditoría se conserva.
+        borradoLogico.eliminar(solicitud, actor);
+    }
+
+    @Override
+    public ImpactoEliminacionResponse impactoEliminacion(UUID id) {
+        Solicitud solicitud = solicitudRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Solicitud not found"));
         autorizacion.exigirVisible(usuarioActual.obtener(), solicitud);
-        // Una Solicitud con historial, Requerimiento u OT es parte de la
-        // auditoría del flujo: no se borra físicamente.
-        if (!ESTADO_PENDIENTE.equalsIgnoreCase(solicitud.getEstado().getNombre())
-                || historialSolicitudRepository.existsByPadre(id)
-                || requerimientoRepository.existsBySolicitud(id)
-                || ordenRepository.existsPorSolicitudDirectaOIndirecta(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "No se puede eliminar una Solicitud que ya fue despachada o tiene historial.");
-        }
-        solicitudRepository.delete(solicitud);
+        return borradoLogico.impacto(solicitud);
     }
 
     @Override

@@ -4,6 +4,8 @@ import org.springframework.stereotype.Component;
 
 import cfbd.co.sgt.dto.response.OrdenResponse;
 import cfbd.co.sgt.model.Orden;
+import cfbd.co.sgt.model.Requerimiento;
+import cfbd.co.sgt.model.Solicitud;
 import cfbd.co.sgt.model.Usuario;
 
 /** Orden → OrdenResponse. Antes estaba copiado en tres servicios. */
@@ -26,6 +28,22 @@ public class OrdenMapper {
         response.setFecha_cierre(orden.getFecha_cierre());
         response.setUrl_adjunto(orden.getUrl_adjunto() != null
                 ? "/api/archivos/ordenes/" + orden.getId_orden() : null);
+        // Adjuntos del origen servidos a través de la OT (observación
+        // 2026-11-12): Operaciones no tiene que buscarlos en Solicitudes.
+        Solicitud origen = solicitudDeOrigen(orden);
+        response.setUrl_adjunto_solicitud(origen != null && origen.getUrl_adjunto() != null
+                ? "/api/archivos/ordenes/" + orden.getId_orden() + "/adjunto-solicitud" : null);
+        Requerimiento requerimiento = orden.getRequerimiento();
+        response.setUrl_adjunto_requerimiento(requerimiento != null && requerimiento.getUrl_adjunto() != null
+                ? "/api/archivos/ordenes/" + orden.getId_orden() + "/adjunto-requerimiento" : null);
         return response;
+    }
+
+    /** Solicitud que originó la OT: directa (bajo contrato) o vía su Requerimiento. */
+    public static Solicitud solicitudDeOrigen(Orden orden) {
+        if (orden.getSolicitud() != null) {
+            return orden.getSolicitud();
+        }
+        return orden.getRequerimiento() != null ? orden.getRequerimiento().getSolicitud() : null;
     }
 }

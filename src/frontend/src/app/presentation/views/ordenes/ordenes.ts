@@ -12,6 +12,7 @@ import {
   AsignacionOrdenResponse,
   CargaMiembroResponse,
   HistorialOrdenResponse,
+  NotaOrdenResponse,
   OrdenResponse,
   TipoAsignacionOrden,
 } from '../../../core/models/orden.model';
@@ -183,6 +184,12 @@ export class Ordenes {
   protected readonly historialLoading = signal(false);
   protected readonly asignaciones = signal<AsignacionOrdenResponse[]>([]);
 
+  // Bitácora de atención (observación 2026-11-12).
+  protected readonly notas = signal<NotaOrdenResponse[]>([]);
+  protected readonly notaTexto = signal('');
+  protected readonly notaSubmitting = signal(false);
+  protected readonly notaError = signal<string | null>(null);
+
   protected readonly origen = signal<OrigenContexto>(null);
   protected readonly origenLoading = signal(false);
 
@@ -265,6 +272,14 @@ export class Ordenes {
     };
   });
 
+  /** Escribe en la bitácora el ejecutor (o quien ve todas las OT) mientras la OT está abierta. */
+  protected readonly puedeAnotar = computed(() => {
+    const orden = this.dialogTarget();
+    if (!orden || orden.fecha_cierre || !this.canUpdate) return false;
+    const yo = this.authService.user()?.id;
+    return this.canVerTodo || (!!yo && orden.id_usuario === yo);
+  });
+
   protected readonly especialidadDestinoOptions = computed<SelectOption[]>(() => {
     const actual = this.reasignarTarget()?.id_especialidad;
     return this.especialidades()
@@ -330,6 +345,28 @@ export class Ordenes {
     this.historial.set([]);
     this.asignaciones.set([]);
     this.origen.set(null);
+    this.notas.set([]);
+    this.notaTexto.set('');
+    this.notaError.set(null);
+  }
+
+  protected agregarNota(): void {
+    const orden = this.dialogTarget();
+    const texto = this.notaTexto().trim();
+    if (!orden || !texto || this.notaSubmitting()) return;
+    this.notaSubmitting.set(true);
+    this.notaError.set(null);
+    this.ordenService.agregarNota(orden.id_orden, texto).subscribe({
+      next: (nota) => {
+        this.notas.update((lista) => [nota, ...lista]);
+        this.notaTexto.set('');
+        this.notaSubmitting.set(false);
+      },
+      error: (error: unknown) => {
+        this.notaSubmitting.set(false);
+        this.notaError.set(extractApiErrorMessage(error));
+      },
+    });
   }
 
   // ---- Paso 10: tomar de la cola ----
@@ -608,6 +645,10 @@ export class Ordenes {
       error: () => this.asignaciones.set([]),
     });
     this.loadOrigen(orden);
+    this.ordenService.listarNotas(orden.id_orden).subscribe({
+      next: (notas) => this.notas.set([...notas].reverse()),
+      error: () => this.notas.set([]),
+    });
   }
 
   private loadCarga(): void {

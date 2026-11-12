@@ -11,6 +11,11 @@ import jakarta.transaction.Transactional;
 import cfbd.co.sgt.mapper.OrdenMapper;
 import cfbd.co.sgt.security.UsuarioActualProvider;
 import cfbd.co.sgt.service.AutorizacionRecursoService;
+import cfbd.co.sgt.service.BorradoLogicoService;
+import cfbd.co.sgt.repository.NotaOrdenRepository;
+import cfbd.co.sgt.model.NotaOrden;
+import cfbd.co.sgt.dto.request.NotaOrdenRequest;
+import cfbd.co.sgt.dto.response.NotaOrdenResponse;
 import cfbd.co.sgt.service.FileStorageService;
 import cfbd.co.sgt.service.NumeracionService;
 import cfbd.co.sgt.service.OrdenService;
@@ -90,6 +95,10 @@ public class OrdenServiceImpl implements OrdenService {
     private UsuarioActualProvider usuarioActual;
     @Autowired
     private OrdenMapper ordenMapper;
+    @Autowired
+    private BorradoLogicoService borradoLogico;
+    @Autowired
+    private NotaOrdenRepository notaOrdenRepository;
 
     @Override
     public OrdenResponse crearOrden(OrdenRequest ordenDTO) {
@@ -174,12 +183,69 @@ public class OrdenServiceImpl implements OrdenService {
     public void eliminarOrden(UUID id) {
         Orden orden = ordenRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Orden not found"));
-        // Toda OT generada por el flujo tiene historial: es auditoría, no se borra.
-        if (historialOrdenRepository.existsByPadre(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "No se puede eliminar una Orden con historial.");
+        Usuario actor = usuarioAutenticado();
+        autorizacion.exigirVisible(actor, orden);
+        // Borrado lógico (decisión 2026-11-12): el permiso orden.delete decide;
+        // el historial y las asignaciones se conservan.
+        borradoLogico.eliminar(orden, actor);
+    }
+
+    @Override
+    public List<NotaOrdenResponse> listarNotas(UUID id) {
+        Orden orden = ordenRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Orden not found"));
+        autorizacion.exigirVisible(usuarioAutenticado(), orden);
+        return notaOrdenRepository.findByOrden(id).stream().map(this::toNotaResponse).toList();
+    }
+
+    @Override
+    public NotaOrdenResponse agregarNota(UUID id, NotaOrdenRequest request) {
+        Orden orden = ordenRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Orden not found"));
+        Usuario actor = usuarioAutenticado();
+        autorizacion.exigirVisible(actor, orden);
+        if (orden.getFecha_cierre() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La Orden ya está cerrada.");
         }
-        ordenRepository.delete(orden);
+        // Mismo criterio que editarOrden: escribe el ejecutor o quien ve todas las OT.
+        if (!esEjecutor(actor, orden) && !autorizacion.veTodasLasOrdenes()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Solo el ejecutor asignado registra el detalle de la atención.");
+        }
+        NotaOrden nota = new NotaOrden();
+        nota.setOrden(orden);
+        nota.setUsuario(actor);
+        nota.setTexto(request.getTexto().trim());
+        nota.setFecha(Instant.now());
+        return toNotaResponse(notaOrdenRepository.save(nota));
+    }
+
+    @Override
+    public String obtenerReferenciaAdjuntoOrigen(UUID id, boolean deSolicitud) {
+        Orden orden = ordenRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Orden not found"));
+        // Quien ve la OT ve los adjuntos de su origen, aunque no tenga acceso
+        // a la Solicitud o al Requerimiento (observación 2026-11-12).
+        autorizacion.exigirVisible(usuarioAutenticado(), orden);
+        String referencia = deSolicitud
+                ? Optional.ofNullable(OrdenMapper.solicitudDeOrigen(orden)).map(Solicitud::getUrl_adjunto).orElse(null)
+                : Optional.ofNullable(orden.getRequerimiento()).map(Requerimiento::getUrl_adjunto).orElse(null);
+        if (referencia == null) {
+            throw new ResourceNotFoundException(deSolicitud
+                    ? "La Solicitud de origen no tiene adjunto." : "El Requerimiento de origen no tiene adjunto.");
+        }
+        return referencia;
+    }
+
+    private NotaOrdenResponse toNotaResponse(NotaOrden nota) {
+        NotaOrdenResponse response = new NotaOrdenResponse();
+        response.setId_nota_orden(nota.getId_nota_orden());
+        response.setId_orden(nota.getOrden().getId_orden());
+        response.setId_usuario(nota.getUsuario().getId_usuario());
+        response.setNombre_autor((nota.getUsuario().getNombres() + " " + nota.getUsuario().getApellidos()).trim());
+        response.setTexto(nota.getTexto());
+        response.setFecha(nota.getFecha());
+        return response;
     }
 
     @Override

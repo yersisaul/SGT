@@ -42,7 +42,7 @@ public class DerivacionServiceImpl implements DerivacionService {
         // El usuario origen (quien deriva) se obtiene del contexto de seguridad,
         // nunca de un id enviado por el cliente.
         derivacion.setUsuario_origen(usuarioAutenticado());
-        derivacion.setUsuario_destino(usuarioRepository.findById(derivacionDTO.getId_usuario_destino())
+        derivacion.setUsuario_destino(usuarioRepository.findActivoById(derivacionDTO.getId_usuario_destino())
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario destino not found")));
         derivacion.setMotivo(derivacionDTO.getMotivo());
         derivacion.setObservacion(derivacionDTO.getObservacion());
@@ -52,7 +52,7 @@ public class DerivacionServiceImpl implements DerivacionService {
 
     @Override
     public List<DerivacionResponse> listarDerivaciones() {
-        return derivacionRepository.findAll().stream()
+        return derivacionRepository.findVigentes().stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }

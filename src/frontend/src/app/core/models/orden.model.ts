@@ -14,6 +14,20 @@ export interface OrdenResponse {
   fecha_registro: string;
   fecha_cierre: string | null;
   url_adjunto: string | null;
+  /** Adjunto de la Solicitud de origen (directa o vía RQ), servido por la OT. */
+  url_adjunto_solicitud: string | null;
+  /** Adjunto del Requerimiento de origen, servido por la OT. */
+  url_adjunto_requerimiento: string | null;
+}
+
+/** Nota de la bitácora de atención (GET/POST /ordenes/{id}/notas). */
+export interface NotaOrdenResponse {
+  id_nota_orden: string;
+  id_orden: string;
+  id_usuario: string;
+  nombre_autor: string;
+  texto: string;
+  fecha: string;
 }
 
 /** Contrato real de OrdenRequest (backend: dto.request.OrdenRequest), body de

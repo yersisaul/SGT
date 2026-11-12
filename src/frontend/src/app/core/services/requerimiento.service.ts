@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_BASE_URL } from '../config/api-config';
+import { ImpactoEliminacionResponse } from '../models/eliminacion.model';
 import { GenerarOrdenRequest, OrdenResponse } from '../models/orden.model';
 import {
   HistorialRequerimientoResponse,
@@ -40,6 +41,11 @@ export class RequerimientoService {
 
   editar(id: string, request: RequerimientoRequest): Observable<RequerimientoResponse> {
     return this.http.put<RequerimientoResponse>(`${this.apiBaseUrl}/requerimientos/${id}`, request);
+  }
+
+  /** Qué más se eliminaría en cascada (para la confirmación). */
+  impactoEliminacion(id: string): Observable<ImpactoEliminacionResponse> {
+    return this.http.get<ImpactoEliminacionResponse>(`${this.apiBaseUrl}/requerimientos/${id}/impacto-eliminacion`);
   }
 
   eliminar(id: string): Observable<void> {

@@ -348,3 +348,26 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Adjuntos del origen servidos por la OT y bitácora de atención (2026-11-12). */
+.ficha-origen-adjuntos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.nota-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+}
+
+.nota-error {
+  margin: var(--space-2) 0 0;
+}
+
+.nota-texto {
+  white-space: pre-wrap;
+  color: var(--color-foreground);
+}

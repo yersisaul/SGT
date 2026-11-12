@@ -36,6 +36,7 @@ import { Dialog } from '../../../shared/components/dialog/dialog';
 import { FileUpload } from '../../../shared/components/file-upload/file-upload';
 import { Select, SelectOption } from '../../../shared/components/select/select';
 import { Spinner } from '../../../shared/components/spinner/spinner';
+import { ImpactoEliminacionResponse } from '../../../core/models/eliminacion.model';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { extractApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { estadoOrderRank } from '../../../shared/utils/estado-order.util';
@@ -145,6 +146,8 @@ export class Requerimientos {
   protected readonly formSubmitting = signal(false);
 
   protected readonly confirmTarget = signal<RequerimientoResponse | null>(null);
+  /** Borrado lógico en cascada: RQ/OT que también se eliminan (null mientras carga). */
+  protected readonly impacto = signal<ImpactoEliminacionResponse | null>(null);
   protected readonly deleteSubmitting = signal(false);
 
   protected readonly aprobacionAccion = signal<{ target: RequerimientoResponse; aprobado: boolean } | null>(null);
@@ -428,6 +431,11 @@ export class Requerimientos {
 
   protected requestDelete(requerimiento: RequerimientoResponse): void {
     this.confirmTarget.set(requerimiento);
+    this.impacto.set(null);
+    this.requerimientoService.impactoEliminacion(requerimiento.id_requerimiento).subscribe({
+      next: (impacto) => this.impacto.set(impacto),
+      error: () => this.impacto.set({ requerimientos: [], ordenes: [], ordenesAbiertas: [] }),
+    });
   }
 
   protected cancelDelete(): void {

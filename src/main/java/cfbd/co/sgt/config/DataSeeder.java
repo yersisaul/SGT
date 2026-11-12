@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import cfbd.co.sgt.dto.request.UsuarioRequest;
-import cfbd.co.sgt.exception.DuplicateResourceException;
 import cfbd.co.sgt.model.Activo;
 import cfbd.co.sgt.model.ActivoEspecialidad;
 import cfbd.co.sgt.model.Especialidad;
@@ -32,6 +31,7 @@ import cfbd.co.sgt.repository.UsuarioEspecialidadRepository;
 import cfbd.co.sgt.repository.UsuarioRepository;
 import cfbd.co.sgt.service.ConfiguracionNotificacionService;
 import cfbd.co.sgt.service.ConfiguracionSlaService;
+import cfbd.co.sgt.service.EmailNormalizador;
 import cfbd.co.sgt.service.PermisoService;
 import cfbd.co.sgt.service.RolService;
 import cfbd.co.sgt.service.UsuarioService;
@@ -362,22 +362,30 @@ public class DataSeeder implements ApplicationRunner {
                 new UsuarioSeed("olopez@cfbd.co", "Oscar", "Lopez", "Operaciones"),
                 new UsuarioSeed("ldesposorio@cfbd.co", "Cristofer", "Geronimo", "Operaciones"));
                 
+        // Las mismas reglas que valida crearUsuario se comprueban ANTES de
+        // llamarlo: crearUsuario es @Transactional y se une a la transacción
+        // de run(); si lanza (p. ej. DuplicateResourceException por nombres
+        // repetidos), Spring marca la transacción rollback-only aunque aquí se
+        // capture, y el commit final falla con UnexpectedRollbackException
+        // (incidente en producción 2026-11-12). Lo que ya existe en la BD no
+        // se toca: el seed solo crea lo que falta.
         for (UsuarioSeed seed : usuarios) {
-            if (usuarioRepository.existsByEmail(seed.email())) {
+            String email = EmailNormalizador.normalizar(seed.email());
+            if (usuarioRepository.existsByEmail(email)) {
+                continue;
+            }
+            if (usuarioRepository.existsByNombresIncluyendoEliminados(seed.nombres())) {
+                log.warn("DataSeeder: ya existe un usuario con nombres '{}'; no se crea '{}'.", seed.nombres(), email);
                 continue;
             }
             UsuarioRequest request = new UsuarioRequest();
-            request.setEmail(seed.email());
+            request.setEmail(email);
             request.setPassword(defaultPassword);
             request.setNombres(seed.nombres());
             request.setApellidos(seed.apellidos());
             request.setId_rol(roles.get(seed.rol()).getId_rol());
-            try {
-                usuarioService.crearUsuario(request);
-                log.info("DataSeeder: creando usuario '{}' con rol '{}'.", seed.email(), seed.rol());
-            } catch (DuplicateResourceException ex) {
-                log.debug("DataSeeder: usuario '{}' ya existe, se omite.", seed.email());
-            }
+            usuarioService.crearUsuario(request);
+            log.info("DataSeeder: creando usuario '{}' con rol '{}'.", email, seed.rol());
         }
     }
 

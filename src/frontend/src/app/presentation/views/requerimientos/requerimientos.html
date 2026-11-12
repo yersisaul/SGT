@@ -331,9 +331,26 @@
 >
   @if (confirmTarget(); as target) {
     <p class="confirm-text">
-      ¿Seguro que deseas eliminar el requerimiento <strong>{{ target.numeroRequerimiento }}</strong>? Esta acción no se
-      puede deshacer.
+      ¿Seguro que deseas eliminar el requerimiento <strong>{{ target.numeroRequerimiento }}</strong>? Dejará de
+      aparecer en listados e indicadores; su historial y su aprobación quedan guardados como auditoría.
     </p>
+    @if (impacto(); as i) {
+      @if (i.ordenes.length > 0) {
+        <div class="confirm-impacto" role="note">
+          <p>También se eliminarán:</p>
+          <ul>
+            @for (numero of i.ordenes; track numero) {
+              <li>
+                Orden <strong>{{ numero }}</strong>
+                @if (i.ordenesAbiertas.includes(numero)) { (abierta: sale de la cola de Operaciones) }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    } @else {
+      <app-spinner size="sm" label="Revisando elementos relacionados" />
+    }
     <div class="confirm-actions">
       <app-button variant="secondary" (click)="cancelDelete()">Cancelar</app-button>
       <app-button variant="danger" [loading]="deleteSubmitting()" (click)="confirmDeleteAction()">Eliminar</app-button>
