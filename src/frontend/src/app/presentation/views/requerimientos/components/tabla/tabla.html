@@ -4,6 +4,7 @@
       <svg lucideSearch [size]="16" aria-hidden="true"></svg>
       <input
         type="text"
+        autocomplete="off"
         placeholder="Buscar por número o descripción…"
         [ngModel]="searchTerm()"
         (ngModelChange)="setSearch($event)"

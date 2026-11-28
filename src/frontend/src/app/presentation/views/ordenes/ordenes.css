@@ -79,6 +79,13 @@
   font-size: 13px;
 }
 
+.ordenes-filtro-nota {
+  font-size: 13px;
+  color: var(--color-muted-foreground);
+  text-align: center;
+  padding: var(--space-6) 0;
+}
+
 .ordenes-state {
   display: flex;
   flex-direction: column;

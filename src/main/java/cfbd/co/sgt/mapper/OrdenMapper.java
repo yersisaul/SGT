@@ -34,6 +34,8 @@ public class OrdenMapper {
         response.setUrl_adjunto_solicitud(origen != null && origen.getUrl_adjunto() != null
                 ? "/api/archivos/ordenes/" + orden.getId_orden() + "/adjunto-solicitud" : null);
         Requerimiento requerimiento = orden.getRequerimiento();
+        response.setDescripcion(origen != null ? origen.getDescripcion()
+                : requerimiento != null ? requerimiento.getDescripcion() : null);
         response.setUrl_adjunto_requerimiento(requerimiento != null && requerimiento.getUrl_adjunto() != null
                 ? "/api/archivos/ordenes/" + orden.getId_orden() + "/adjunto-requerimiento" : null);
         return response;

@@ -11,6 +11,10 @@
     <app-badge [variant]="estadoBadgeVariant(item().estadoNombre)">{{ item().estadoNombre }}</app-badge>
   </header>
 
+  @if (item().raw.descripcion) {
+    <p class="orden-card-descripcion" [title]="item().raw.descripcion">{{ item().raw.descripcion }}</p>
+  }
+
   <div class="orden-card-meta">
     <span class="orden-card-meta-item">{{ item().especialidadNombre }}</span>
     <span class="orden-card-meta-item">Ejecutor: {{ item().usuarioNombre }}</span>

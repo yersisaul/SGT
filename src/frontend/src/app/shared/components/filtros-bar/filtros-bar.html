@@ -1,0 +1,29 @@
+<div class="filtros-bar" role="search">
+  <div class="filtros-search">
+    <svg lucideSearch [size]="16" aria-hidden="true"></svg>
+    <input
+      type="text"
+      autocomplete="off"
+      [placeholder]="placeholder()"
+      [attr.aria-label]="ariaLabel()"
+      [value]="busqueda()"
+      (input)="busqueda.set($any($event.target).value)"
+    />
+    @if (busqueda()) {
+      <button type="button" class="filtros-search-clear" aria-label="Borrar búsqueda" (click)="busqueda.set('')">
+        <svg lucideX [size]="14" aria-hidden="true"></svg>
+      </button>
+    }
+  </div>
+
+  <div class="filtros-selectores">
+    <ng-content />
+  </div>
+
+  @if (hayFiltros()) {
+    <div class="filtros-estado">
+      <span class="filtros-conteo">{{ visibles() }} de {{ total() }}</span>
+      <button type="button" class="filtros-limpiar" (click)="limpiar.emit()">Limpiar filtros</button>
+    </div>
+  }
+</div>

@@ -1,0 +1,87 @@
+.filtros-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.filtros-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  height: 40px;
+  flex: 1 1 280px;
+  min-width: 220px;
+  color: var(--color-subtle-foreground);
+}
+
+.filtros-search:focus-within {
+  border-color: var(--color-accent);
+}
+
+.filtros-search input {
+  border: none;
+  outline: none;
+  /* Sin fondo propio: el input nativo con color-scheme oscuro pinta su
+     propia superficie (y el autocompletado del navegador un tinte amarillo). */
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  width: 100%;
+  min-width: 0;
+  color: var(--color-foreground);
+}
+
+.filtros-search input::placeholder {
+  color: var(--color-subtle-foreground);
+}
+
+.filtros-search-clear {
+  display: inline-flex;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--color-subtle-foreground);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.filtros-search-clear:hover {
+  color: var(--color-foreground);
+}
+
+.filtros-selectores {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.filtros-estado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.filtros-conteo {
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+.filtros-limpiar {
+  background: transparent;
+  border: none;
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filtros-limpiar:hover {
+  color: var(--color-accent-hover);
+}

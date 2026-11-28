@@ -216,3 +216,18 @@ html.theme-switching *::after {
     animation-iteration-count: infinite !important;
   }
 }
+
+/*
+ * Autocompletado del navegador: Chrome/Edge pintan su propio fondo
+ * (amarillento/celeste) sobre los inputs recordados, que en tema oscuro se
+ * veía como un degradado claro dentro de la barra de búsqueda. Se tapa con
+ * la superficie del tema y se fuerza el color de texto.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-card) inset;
+  caret-color: var(--color-foreground);
+  transition: background-color 9999s ease-out 0s;
+}

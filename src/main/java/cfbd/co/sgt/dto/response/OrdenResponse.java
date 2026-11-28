@@ -18,6 +18,10 @@ public class OrdenResponse {
     private UUID id_solicitud;
     private UUID id_requerimiento;
     private String numeroOrden;
+    /** Descripción de la Solicitud de origen (directa o vía RQ); si la OT no
+     * tiene Solicitud, la del Requerimiento. Solo lectura, para identificar
+     * la OT en el tablero y la tabla sin abrir el detalle. */
+    private String descripcion;
     private Instant fecha_registro;
     private Instant fecha_cierre;
     private String url_adjunto;

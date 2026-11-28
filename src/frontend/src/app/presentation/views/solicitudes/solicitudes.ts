@@ -19,12 +19,16 @@ import { UsuarioService } from '../../../core/services/usuario.service';
 import { ExportButton } from '../../../shared/components/export-button/export-button';
 import { Button } from '../../../shared/components/button/button';
 import { Dialog } from '../../../shared/components/dialog/dialog';
+import { FiltrosBar } from '../../../shared/components/filtros-bar/filtros-bar';
+import { MultiSelect } from '../../../shared/components/multi-select/multi-select';
 import { Select, SelectOption } from '../../../shared/components/select/select';
 import { Spinner } from '../../../shared/components/spinner/spinner';
 import { ImpactoEliminacionResponse } from '../../../core/models/eliminacion.model';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { extractApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { estadoOrderRank } from '../../../shared/utils/estado-order.util';
+import { PRIORIDAD_OPTIONS } from '../../../shared/utils/prioridad-badge.util';
+import { coincideTexto, normalizarBusqueda } from '../../../shared/utils/texto-busqueda.util';
 import { Formulario, SolicitudFormSubmit } from './components/formulario/formulario';
 import { Kanban, SolicitudMovida } from './components/kanban/kanban';
 import { Tabla } from './components/tabla/tabla';
@@ -50,6 +54,8 @@ type DialogMode = 'create' | 'edit' | null;
     Button,
     ExportButton,
     Dialog,
+    FiltrosBar,
+    MultiSelect,
     Select,
     Spinner,
     Kanban,
@@ -103,6 +109,10 @@ export class Solicitudes {
   protected readonly estadosDisponibles = computed(() => this.estadosSolicitud().length > 0);
 
   protected readonly dialogMode = signal<DialogMode>(null);
+  /** El formulario de creación sobrevive a cerrar el modal (clic fuera,
+   * Escape, Cancelar) para no perder lo escrito; solo se descarta tras crear
+   * la solicitud con éxito (observación 2026-11-13). */
+  protected readonly createFormVivo = signal(false);
   protected readonly dialogTarget = signal<SolicitudResponse | null>(null);
   protected readonly formSubmitting = signal(false);
 
@@ -165,19 +175,72 @@ export class Solicitudes {
     })),
   );
 
+  // ---- Filtros (comunes a Kanban y Tabla; observación 2026-11-13) ----
+  protected readonly filtroTexto = signal('');
+  protected readonly filtroActivos = signal<string[]>([]);
+  protected readonly filtroEstados = signal<string[]>([]);
+  protected readonly filtroPrioridades = signal<string[]>([]);
+
+  protected readonly prioridadFiltroOptions: SelectOption[] = PRIORIDAD_OPTIONS;
+
+  protected readonly estadoFiltroOptions = computed<SelectOption[]>(() =>
+    [...this.estadosSolicitud()]
+      .sort((a, b) => estadoOrderRank(a.nombre) - estadoOrderRank(b.nombre))
+      .map((e) => ({ value: e.id_estado, label: e.nombre })),
+  );
+
+  /** Solo los activos que aparecen en las solicitudes visibles. */
+  protected readonly activoFiltroOptions = computed<SelectOption[]>(() => {
+    const unicos = new Map<string, string>();
+    for (const view of this.views()) unicos.set(view.raw.id_activo, view.activoNombre);
+    return Array.from(unicos, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+  });
+
+  protected readonly hayFiltros = computed(
+    () =>
+      !!this.filtroTexto().trim() ||
+      this.filtroActivos().length > 0 ||
+      this.filtroEstados().length > 0 ||
+      this.filtroPrioridades().length > 0,
+  );
+
+  protected readonly viewsFiltradas = computed<SolicitudView[]>(() => {
+    const termino = normalizarBusqueda(this.filtroTexto());
+    const activos = new Set(this.filtroActivos());
+    const estados = new Set(this.filtroEstados());
+    const prioridades = new Set(this.filtroPrioridades().map((p) => p.toLowerCase()));
+    return this.views().filter(
+      (view) =>
+        (activos.size === 0 || activos.has(view.raw.id_activo)) &&
+        (estados.size === 0 || estados.has(view.raw.id_estado)) &&
+        (prioridades.size === 0 || prioridades.has(view.raw.prioridad.toLowerCase())) &&
+        coincideTexto(termino, view.raw.numeroSolicitud, view.raw.descripcion, view.usuarioNombre, view.activoNombre),
+    );
+  });
+
+  protected limpiarFiltros(): void {
+    this.filtroTexto.set('');
+    this.filtroActivos.set([]);
+    this.filtroEstados.set([]);
+    this.filtroPrioridades.set([]);
+  }
+
   // Solo las 3 columnas operativas: "En revisión" no tiene columna propia
   // (la Solicitud está siendo tratada por el flujo de aprobación del
   // Requerimiento que generó, no por el flujo operativo directo) — sigue
   // siendo un estado real y se ve igual en la Tabla (que no usa este filtro).
+  // Con el filtro de Estado activo, el tablero muestra solo esas columnas.
   protected readonly kanbanColumns = computed<KanbanColumn[]>(() => {
     const agrupado = new Map<string, SolicitudView[]>();
-    for (const view of this.views()) {
+    for (const view of this.viewsFiltradas()) {
       const lista = agrupado.get(view.raw.id_estado) ?? [];
       lista.push(view);
       agrupado.set(view.raw.id_estado, lista);
     }
+    const estadosElegidos = new Set(this.filtroEstados());
     return this.estadosSolicitud()
       .filter((estado) => esEstadoKanbanDeSolicitud(estado.nombre))
+      .filter((estado) => estadosElegidos.size === 0 || estadosElegidos.has(estado.id_estado))
       .sort((a, b) => estadoOrderRank(a.nombre) - estadoOrderRank(b.nombre))
       .map((estado) => ({
         estadoId: estado.id_estado,
@@ -256,6 +319,7 @@ export class Solicitudes {
   }
 
   protected openCreate(): void {
+    this.createFormVivo.set(true);
     this.dialogMode.set('create');
     this.dialogTarget.set(null);
   }
@@ -285,6 +349,7 @@ export class Solicitudes {
         next: (creada) =>
           this.gestionarArchivoYFinalizar(creada, archivo, eliminarArchivo, (actualizada) => {
             this.solicitudes.update((lista) => [actualizada, ...lista]);
+            this.createFormVivo.set(false);
             this.closeDialog();
             this.notifications.success(`Solicitud ${actualizada.numeroSolicitud} creada correctamente.`);
           }),

@@ -27,12 +27,15 @@ import { Badge } from '../../../shared/components/badge/badge';
 import { ExportButton } from '../../../shared/components/export-button/export-button';
 import { Button } from '../../../shared/components/button/button';
 import { Dialog } from '../../../shared/components/dialog/dialog';
+import { FiltrosBar } from '../../../shared/components/filtros-bar/filtros-bar';
+import { MultiSelect } from '../../../shared/components/multi-select/multi-select';
 import { Select, SelectOption } from '../../../shared/components/select/select';
 import { Spinner } from '../../../shared/components/spinner/spinner';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { extractApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { estadoBadgeVariant } from '../../../shared/utils/estado-badge.util';
 import { estadoOrderRank } from '../../../shared/utils/estado-order.util';
+import { coincideTexto, normalizarBusqueda } from '../../../shared/utils/texto-busqueda.util';
 import { Ejecutar, EjecutarResultado } from './components/ejecutar/ejecutar';
 import { Kanban } from './components/kanban/kanban';
 import { Tabla } from './components/tabla/tabla';
@@ -49,6 +52,8 @@ import { OrdenKanbanColumn, OrdenView, OrigenContexto } from './orden-view.model
 type ViewMode = 'kanban' | 'tabla';
 /** Bandejas del flujo (PRD FR-044/FR-045). */
 type Bandeja = 'cola' | 'mias' | 'equipo' | 'todas';
+/** Valor del filtro de Ejecutor para las OT en cola (id_usuario null). */
+const SIN_EJECUTOR = '__sin_ejecutor__';
 
 const ETIQUETA_ASIGNACION: Record<TipoAsignacionOrden, string> = {
   ENCOLADA: 'Encolada',
@@ -68,6 +73,8 @@ const ETIQUETA_ASIGNACION: Record<TipoAsignacionOrden, string> = {
     Button,
     ExportButton,
     Dialog,
+    FiltrosBar,
+    MultiSelect,
     Select,
     Spinner,
     Kanban,
@@ -145,10 +152,13 @@ export class Ordenes {
     return lista;
   });
 
-  private readonly misOrdenesAbiertas = computed(() => {
+  // Mis órdenes incluye las ya cerradas (columna Finalizado, observación
+  // 2026-11-12); el contador de la pestaña sigue mostrando solo las abiertas.
+  private readonly misOrdenes = computed(() => {
     const yo = this.authService.user()?.id;
-    return this.ordenes().filter((o) => o.id_usuario === yo && !o.fecha_cierre);
+    return this.ordenes().filter((o) => !!yo && o.id_usuario === yo);
   });
+  private readonly misOrdenesAbiertas = computed(() => this.misOrdenes().filter((o) => !o.fecha_cierre));
 
   // ---- Diálogos ----
   protected readonly dialogTarget = signal<OrdenResponse | null>(null);
@@ -207,19 +217,89 @@ export class Ordenes {
       case 'cola':
         return this.cola().map((raw) => this.toView(raw));
       case 'mias':
-        return this.misOrdenesAbiertas().map((raw) => this.toView(raw));
+        return this.misOrdenes().map((raw) => this.toView(raw));
       case 'equipo': {
         const id = this.equipoEspecialidad();
-        return this.todasLasViews().filter((v) => v.raw.id_especialidad === id && !v.raw.fecha_cierre);
+        return this.todasLasViews().filter((v) => v.raw.id_especialidad === id);
       }
       default:
         return this.todasLasViews();
     }
   });
 
+  // ---- Filtros (comunes a Kanban y Tabla; observación 2026-11-13) ----
+  protected readonly filtroTexto = signal('');
+  protected readonly filtroEspecialidades = signal<string[]>([]);
+  protected readonly filtroEjecutores = signal<string[]>([]);
+  protected readonly filtroEstados = signal<string[]>([]);
+
+  protected readonly estadoFiltroOptions = computed<SelectOption[]>(() =>
+    [...this.estadosOrden()]
+      .sort((a, b) => estadoOrderRank(a.nombre) - estadoOrderRank(b.nombre))
+      .map((e) => ({ value: e.id_estado, label: e.nombre })),
+  );
+
+  /** Solo las especialidades presentes en la bandeja actual. */
+  protected readonly especialidadFiltroOptions = computed<SelectOption[]>(() => {
+    const unicos = new Map<string, string>();
+    for (const view of this.views()) unicos.set(view.raw.id_especialidad, view.especialidadNombre);
+    return Array.from(unicos, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+  });
+
+  /** Ejecutores presentes en la bandeja actual; "En cola" agrupa las OT sin ejecutor. */
+  protected readonly ejecutorFiltroOptions = computed<SelectOption[]>(() => {
+    const unicos = new Map<string, string>();
+    let hayEnCola = false;
+    for (const view of this.views()) {
+      if (view.raw.id_usuario) unicos.set(view.raw.id_usuario, view.usuarioNombre);
+      else hayEnCola = true;
+    }
+    const opciones = Array.from(unicos, ([value, label]) => ({ value, label })).sort((a, b) =>
+      a.label.localeCompare(b.label),
+    );
+    return hayEnCola ? [{ value: SIN_EJECUTOR, label: 'En cola (sin ejecutor)' }, ...opciones] : opciones;
+  });
+
+  protected readonly hayFiltros = computed(
+    () =>
+      !!this.filtroTexto().trim() ||
+      this.filtroEspecialidades().length > 0 ||
+      this.filtroEjecutores().length > 0 ||
+      this.filtroEstados().length > 0,
+  );
+
+  protected readonly viewsFiltradas = computed<OrdenView[]>(() => {
+    const termino = normalizarBusqueda(this.filtroTexto());
+    const especialidades = new Set(this.filtroEspecialidades());
+    const ejecutores = new Set(this.filtroEjecutores());
+    const estados = new Set(this.filtroEstados());
+    return this.views().filter(
+      (view) =>
+        (especialidades.size === 0 || especialidades.has(view.raw.id_especialidad)) &&
+        (ejecutores.size === 0 || ejecutores.has(view.raw.id_usuario ?? SIN_EJECUTOR)) &&
+        (estados.size === 0 || estados.has(view.raw.id_estado)) &&
+        coincideTexto(
+          termino,
+          view.raw.numeroOrden,
+          view.especialidadNombre,
+          view.usuarioNombre,
+          view.raw.descripcion,
+        ),
+    );
+  });
+
+  protected limpiarFiltros(): void {
+    this.filtroTexto.set('');
+    this.filtroEspecialidades.set([]);
+    this.filtroEjecutores.set([]);
+    this.filtroEstados.set([]);
+  }
+
+  // Con el filtro de Estado activo, el tablero muestra solo esas columnas.
   protected readonly kanbanColumns = computed<OrdenKanbanColumn[]>(() => {
     const agrupado = new Map<string, OrdenView[]>();
-    for (const view of this.views()) {
+    const estadosElegidos = new Set(this.filtroEstados());
+    for (const view of this.viewsFiltradas()) {
       const lista = agrupado.get(view.raw.id_estado) ?? [];
       lista.push(view);
       agrupado.set(view.raw.id_estado, lista);
@@ -228,6 +308,7 @@ export class Ordenes {
     // quinta columna no cabe en el tablero (observación 2026-10-09).
     return this.estadosOrden()
       .filter((estado) => !esEstadoDevuelta(estado.nombre))
+      .filter((estado) => estadosElegidos.size === 0 || estadosElegidos.has(estado.id_estado))
       .sort((a, b) => estadoOrderRank(a.nombre) - estadoOrderRank(b.nombre))
       .map((estado) => ({
         estadoId: estado.id_estado,
@@ -321,6 +402,12 @@ export class Ordenes {
   }
 
   protected cambiarBandeja(bandeja: Bandeja): void {
+    // Cada bandeja tiene su propio universo de especialidades y ejecutores:
+    // se limpian esos selectores para no dejar filtros "invisibles" aplicados.
+    if (bandeja !== this.bandeja()) {
+      this.filtroEspecialidades.set([]);
+      this.filtroEjecutores.set([]);
+    }
     this.bandeja.set(bandeja);
     if (bandeja === 'equipo') {
       if (!this.equipoEspecialidad() && this.especialidadesResponsable().length > 0) {
@@ -332,6 +419,8 @@ export class Ordenes {
 
   protected cambiarEquipo(idEspecialidad: string): void {
     this.equipoEspecialidad.set(idEspecialidad);
+    this.filtroEspecialidades.set([]);
+    this.filtroEjecutores.set([]);
     this.loadCarga();
   }
 

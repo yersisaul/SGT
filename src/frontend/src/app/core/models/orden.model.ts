@@ -11,6 +11,8 @@ export interface OrdenResponse {
   id_solicitud: string | null;
   id_requerimiento: string | null;
   numeroOrden: string;
+  /** Descripción de la Solicitud de origen (o del RQ si no hay Solicitud). */
+  descripcion: string | null;
   fecha_registro: string;
   fecha_cierre: string | null;
   url_adjunto: string | null;

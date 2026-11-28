@@ -3,7 +3,7 @@
 -- Alcance: web_producto, web_servicio y su relación con
 --          usuario, rol, permiso y rol_permiso.
 -- Fuente: entidades JPA de cfbd.co.sgt.model, verificado contra la BD
---         local (2026-10-23). En el proyecto real las tablas las crea
+--         local (2026-10-23); actualizado 2026-11-16. En el proyecto real las tablas las crea
 --         Hibernate (ddl-auto=update) y los UUID los genera la aplicación.
 -- =====================================================================
 
@@ -45,6 +45,7 @@ CREATE TABLE usuario (
     apellidos      VARCHAR(255),
     url_img        VARCHAR(255),
     habilitado     BOOLEAN       NOT NULL DEFAULT TRUE,
+    eliminado_en   TIMESTAMPTZ,              -- borrado lógico (cuenta anonimizada)
     CONSTRAINT pk_usuario PRIMARY KEY (id_usuario),
     CONSTRAINT fk_usuario_rol FOREIGN KEY (id_rol) REFERENCES rol (id_rol)
 );
@@ -53,6 +54,10 @@ CREATE TABLE usuario (
 -- Sitio web público (CMS): productos y servicios
 -- id_usuario_actualiza = último usuario del panel que creó o modificó
 -- el registro (opcional).
+--
+-- Nota: precio y stock de web_producto se incluyen por requerimiento
+-- académico del modelo de datos; NO existen en la entidad JPA
+-- WebProducto ni en la base de datos desplegada.
 -- ---------------------------------------------------------------------
 CREATE TABLE web_producto (
     id_producto           UUID          NOT NULL,
@@ -61,6 +66,8 @@ CREATE TABLE web_producto (
     subtitulo             VARCHAR(200),
     descripcion_corta     VARCHAR(300),
     descripcion           TEXT,
+    precio                NUMERIC(12,2) NOT NULL DEFAULT 0,  -- solo documental (ver nota)
+    stock                 INTEGER       NOT NULL DEFAULT 0,  -- solo documental (ver nota)
     url_img               VARCHAR(255),
     url_video             VARCHAR(500),
     caracteristicas       JSONB,          -- lista de textos
@@ -73,6 +80,8 @@ CREATE TABLE web_producto (
     id_usuario_actualiza  UUID,
     CONSTRAINT pk_web_producto PRIMARY KEY (id_producto),
     CONSTRAINT uk_web_producto_slug UNIQUE (slug),
+    CONSTRAINT ck_web_producto_precio CHECK (precio >= 0),
+    CONSTRAINT ck_web_producto_stock  CHECK (stock >= 0),
     CONSTRAINT fk_web_producto_usuario FOREIGN KEY (id_usuario_actualiza) REFERENCES usuario (id_usuario)
 );
 

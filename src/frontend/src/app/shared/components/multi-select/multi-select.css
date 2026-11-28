@@ -1,0 +1,130 @@
+:host {
+  position: relative;
+  display: inline-block;
+}
+
+.ms-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  max-width: 260px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.ms-trigger:hover {
+  border-color: var(--color-subtle-foreground);
+}
+
+.ms-trigger-activo {
+  border-color: var(--color-accent);
+  color: var(--color-primary);
+}
+
+.ms-trigger-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 220px;
+  max-width: 320px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ms-buscar {
+  height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.ms-lista {
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ms-opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.ms-opcion:hover,
+.ms-opcion:focus-visible {
+  background: var(--status-neutral-bg);
+}
+
+.ms-opcion-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-check {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-subtle-foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-check-on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+
+.ms-vacio {
+  font-size: 12px;
+  color: var(--color-subtle-foreground);
+  padding: var(--space-2);
+}
+
+.ms-limpiar {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+}
+
+.ms-limpiar:hover {
+  color: var(--color-accent-hover);
+}

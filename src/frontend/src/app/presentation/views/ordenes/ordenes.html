@@ -119,21 +119,45 @@
         }
       }
     </div>
-  } @else if (viewMode() === 'kanban' && estadosDisponibles()) {
-    <app-orden-kanban
-      [columns]="kanbanColumns()"
-      [canUpdate]="false"
-      [canDelete]="canDelete"
-      (cardOpen)="openDetail($event)"
-      (cardDelete)="requestDelete($event.raw)"
-    />
   } @else {
-    <app-orden-tabla
-      [items]="views()"
-      [canDelete]="canDelete"
-      (open)="openDetail($event)"
-      (delete)="requestDelete($event.raw)"
-    />
+    <app-filtros-bar
+      placeholder="Buscar por número, descripción, especialidad o ejecutor…"
+      ariaLabel="Buscar órdenes"
+      [(busqueda)]="filtroTexto"
+      [hayFiltros]="hayFiltros()"
+      [total]="views().length"
+      [visibles]="viewsFiltradas().length"
+      (limpiar)="limpiarFiltros()"
+    >
+      <app-multi-select label="Especialidad" [options]="especialidadFiltroOptions()" [(value)]="filtroEspecialidades" />
+      <app-multi-select label="Ejecutor" [options]="ejecutorFiltroOptions()" [(value)]="filtroEjecutores" />
+      @if (estadosDisponibles()) {
+        <app-multi-select label="Estado" [options]="estadoFiltroOptions()" [(value)]="filtroEstados" />
+      }
+    </app-filtros-bar>
+
+    @if (viewMode() === 'kanban' && estadosDisponibles()) {
+      @if (kanbanColumns().length === 0) {
+        <p class="ordenes-filtro-nota">
+          Los estados elegidos no tienen columna en el tablero; cambia a la vista de tabla para verlas.
+        </p>
+      } @else {
+        <app-orden-kanban
+          [columns]="kanbanColumns()"
+          [canUpdate]="false"
+          [canDelete]="canDelete"
+          (cardOpen)="openDetail($event)"
+          (cardDelete)="requestDelete($event.raw)"
+        />
+      }
+    } @else {
+      <app-orden-tabla
+        [items]="viewsFiltradas()"
+        [canDelete]="canDelete"
+        (open)="openDetail($event)"
+        (delete)="requestDelete($event.raw)"
+      />
+    }
   }
 </div>
 

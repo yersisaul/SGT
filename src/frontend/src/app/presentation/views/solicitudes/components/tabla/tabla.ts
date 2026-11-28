@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { LucideArrowUpDown, LucideChevronLeft, LucideChevronRight, LucideSearch, LucideTrash } from '../../../../../shared/icons/lucide-icons';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { LucideArrowUpDown, LucideChevronLeft, LucideChevronRight, LucideTrash } from '../../../../../shared/icons/lucide-icons';
 
 import { Badge } from '../../../../../shared/components/badge/badge';
 import { Button } from '../../../../../shared/components/button/button';
@@ -15,12 +14,13 @@ const PAGE_SIZE = 10;
 
 /**
  * Vista de tabla sobre la misma lista que consume el Kanban (GET
- * /api/solicitudes no pagina ni filtra server-side, así que búsqueda/orden/
- * paginación se resuelven en frontend sobre la lista ya cargada).
+ * /api/solicitudes no pagina ni filtra server-side). Los filtros viven en la
+ * vista contenedora (comunes a Kanban y Tabla): aquí llegan ya filtrados y
+ * solo se ordenan y paginan.
  */
 @Component({
   selector: 'app-solicitud-tabla',
-  imports: [FormsModule, DatePipe, Badge, Button, LucideSearch, LucideArrowUpDown, LucideChevronLeft, LucideChevronRight, LucideTrash],
+  imports: [DatePipe, Badge, Button, LucideArrowUpDown, LucideChevronLeft, LucideChevronRight, LucideTrash],
   templateUrl: './tabla.html',
   styleUrl: './tabla.css',
 })
@@ -34,35 +34,27 @@ export class Tabla {
   protected readonly estadoBadgeVariant = estadoBadgeVariant;
   protected readonly prioridadBadgeVariant = prioridadBadgeVariant;
 
-  protected readonly searchTerm = signal('');
-  protected readonly estadoFiltro = signal('');
   protected readonly sortKey = signal<SortKey>('fecha');
   protected readonly sortAsc = signal(false);
   protected readonly page = signal(1);
   protected readonly pageSize = PAGE_SIZE;
 
-  protected readonly estadosDisponibles = computed(() => {
-    const nombres = new Set(this.items().map((item) => item.estadoNombre));
-    return Array.from(nombres).sort();
-  });
+  // Al cambiar los filtros se vuelve a la primera página. Se observa solo la
+  // cantidad (computed memoizado) para que editar una fila no saque al
+  // usuario de la página en la que estaba.
+  private readonly cantidad = computed(() => this.items().length);
 
-  private readonly filtrados = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    const estado = this.estadoFiltro();
-    return this.items().filter((item) => {
-      const matchesTerm =
-        !term ||
-        item.raw.numeroSolicitud.toLowerCase().includes(term) ||
-        item.raw.descripcion.toLowerCase().includes(term);
-      const matchesEstado = !estado || item.estadoNombre === estado;
-      return matchesTerm && matchesEstado;
+  constructor() {
+    effect(() => {
+      this.cantidad();
+      this.page.set(1);
     });
-  });
+  }
 
   protected readonly ordenados = computed(() => {
     const key = this.sortKey();
     const asc = this.sortAsc();
-    const copia = [...this.filtrados()];
+    const copia = [...this.items()];
     copia.sort((a, b) => {
       let comparison = 0;
       if (key === 'numero') {
@@ -84,16 +76,6 @@ export class Tabla {
     const start = (paginaActual - 1) * this.pageSize;
     return this.ordenados().slice(start, start + this.pageSize);
   });
-
-  protected setSearch(value: string): void {
-    this.searchTerm.set(value);
-    this.page.set(1);
-  }
-
-  protected setEstadoFiltro(value: string): void {
-    this.estadoFiltro.set(value);
-    this.page.set(1);
-  }
 
   protected toggleSort(key: SortKey): void {
     if (this.sortKey() === key) {

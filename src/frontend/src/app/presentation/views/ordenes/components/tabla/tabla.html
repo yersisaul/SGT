@@ -1,30 +1,6 @@
 <div class="tabla-wrapper">
-  <div class="tabla-toolbar">
-    <div class="tabla-search">
-      <svg lucideSearch [size]="16" aria-hidden="true"></svg>
-      <input
-        type="text"
-        placeholder="Buscar por número de orden…"
-        [ngModel]="searchTerm()"
-        (ngModelChange)="setSearch($event)"
-        aria-label="Buscar órdenes"
-      />
-    </div>
-    <select
-      class="tabla-filtro"
-      [ngModel]="estadoFiltro()"
-      (ngModelChange)="setEstadoFiltro($event)"
-      aria-label="Filtrar por estado"
-    >
-      <option value="">Todos los estados</option>
-      @for (estado of estadosDisponibles(); track estado) {
-        <option [value]="estado">{{ estado }}</option>
-      }
-    </select>
-  </div>
-
   @if (paginados().length === 0) {
-    <p class="tabla-empty">No hay órdenes que coincidan con la búsqueda.</p>
+    <p class="tabla-empty">No hay órdenes que coincidan con los filtros.</p>
   } @else {
     <div class="tabla-scroll">
       <table class="tabla">
@@ -35,6 +11,7 @@
                 # <svg lucideArrowUpDown [size]="12" aria-hidden="true"></svg>
               </button>
             </th>
+            <th>Descripción</th>
             <th>Especialidad</th>
             <th>Ejecutor</th>
             <th>Estado</th>
@@ -51,6 +28,7 @@
           @for (item of paginados(); track item.raw.id_orden) {
             <tr class="tabla-row" (click)="open.emit(item)">
               <td class="tabla-numero">{{ item.raw.numeroOrden }}</td>
+              <td class="tabla-descripcion" [title]="item.raw.descripcion ?? ''">{{ item.raw.descripcion ?? '—' }}</td>
               <td>{{ item.especialidadNombre }}</td>
               <td>{{ item.usuarioNombre }}</td>
               <td><app-badge [variant]="estadoBadgeVariant(item.estadoNombre)">{{ item.estadoNombre }}</app-badge></td>

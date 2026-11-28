@@ -3,16 +3,6 @@ import { Home } from './presentation/views/home/home';
 import { Login } from './presentation/views/auth/login/login';
 import { AppShell } from './presentation/layout/app-shell/app-shell';
 import { Dashboard } from './presentation/views/dashboard/dashboard';
-import { Solicitudes } from './presentation/views/solicitudes/solicitudes';
-import { Requerimientos } from './presentation/views/requerimientos/requerimientos';
-import { Ordenes } from './presentation/views/ordenes/ordenes';
-import { Usuarios } from './presentation/views/administracion/usuarios/usuarios';
-import { Roles } from './presentation/views/administracion/roles/roles';
-import { Permisos } from './presentation/views/administracion/permisos/permisos';
-import { Activos } from './presentation/views/administracion/activos/activos';
-import { Especialidades } from './presentation/views/administracion/especialidades/especialidades';
-import { Estados } from './presentation/views/administracion/estados/estados';
-import { Sla } from './presentation/views/administracion/sla/sla';
 import { authGuard } from './core/guards/auth.guard';
 import { permissionGuard } from './core/guards/permission.guard';
 import { webGuard, webPermissionGuard } from './core/guards/web.guard';
@@ -99,24 +89,27 @@ export const routes: Routes = [
   {
     path: 'app',
     component: AppShell,
+    // Vistas del SGT con carga diferida: el bundle inicial superaba el
+    // presupuesto de 1 MB (angular.json) y cada vista solo se descarga al
+    // entrar a ella. Dashboard queda en el inicial porque es la portada.
     canActivate: [authGuard],
     children: [
       { path: 'dashboard', component: Dashboard },
       {
         path: 'solicitudes',
-        component: Solicitudes,
+        loadComponent: () => import('./presentation/views/solicitudes/solicitudes').then((m) => m.Solicitudes),
         canActivate: [permissionGuard],
         data: { permission: 'solicitud.read' },
       },
       {
         path: 'requerimientos',
-        component: Requerimientos,
+        loadComponent: () => import('./presentation/views/requerimientos/requerimientos').then((m) => m.Requerimientos),
         canActivate: [permissionGuard],
         data: { permission: 'requerimiento.read' },
       },
       {
         path: 'ordenes',
-        component: Ordenes,
+        loadComponent: () => import('./presentation/views/ordenes/ordenes').then((m) => m.Ordenes),
         canActivate: [permissionGuard],
         data: { permission: 'orden.read' },
       },
@@ -127,43 +120,43 @@ export const routes: Routes = [
         // pantalla de administración se gatea con usuario.create, que solo
         // tiene Administrador.
         path: 'administracion/usuarios',
-        component: Usuarios,
+        loadComponent: () => import('./presentation/views/administracion/usuarios/usuarios').then((m) => m.Usuarios),
         canActivate: [permissionGuard],
         data: { permission: 'usuario.create' },
       },
       {
         path: 'administracion/roles',
-        component: Roles,
+        loadComponent: () => import('./presentation/views/administracion/roles/roles').then((m) => m.Roles),
         canActivate: [permissionGuard],
         data: { permission: 'rol.read' },
       },
       {
         path: 'administracion/permisos',
-        component: Permisos,
+        loadComponent: () => import('./presentation/views/administracion/permisos/permisos').then((m) => m.Permisos),
         canActivate: [permissionGuard],
         data: { permission: 'permiso.read' },
       },
       {
         path: 'administracion/activos',
-        component: Activos,
+        loadComponent: () => import('./presentation/views/administracion/activos/activos').then((m) => m.Activos),
         canActivate: [permissionGuard],
         data: { permission: 'activo.read' },
       },
       {
         path: 'administracion/especialidades',
-        component: Especialidades,
+        loadComponent: () => import('./presentation/views/administracion/especialidades/especialidades').then((m) => m.Especialidades),
         canActivate: [permissionGuard],
         data: { permission: 'especialidad.read' },
       },
       {
         path: 'administracion/estados',
-        component: Estados,
+        loadComponent: () => import('./presentation/views/administracion/estados/estados').then((m) => m.Estados),
         canActivate: [permissionGuard],
         data: { permission: 'estado.read' },
       },
       {
         path: 'administracion/sla',
-        component: Sla,
+        loadComponent: () => import('./presentation/views/administracion/sla/sla').then((m) => m.Sla),
         canActivate: [permissionGuard],
         data: { permission: 'sla.read' },
       },

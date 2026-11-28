@@ -566,3 +566,13 @@ export const userPlusIcon: LucideIconNode = {
     ['line', { x1: '22', x2: '16', y1: '11', y2: '11' }],
   ],
 };
+
+export const chevronDownIcon: LucideIconNode = {
+  name: 'chevron-down',
+  node: [['path', { d: 'm6 9 6 6 6-6' }]],
+};
+
+export const checkIcon: LucideIconNode = {
+  name: 'check',
+  node: [['path', { d: 'M20 6 9 17l-5-5' }]],
+};

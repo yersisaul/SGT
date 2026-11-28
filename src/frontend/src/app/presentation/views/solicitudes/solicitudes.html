@@ -64,22 +64,46 @@
       <svg lucideInbox [size]="28" aria-hidden="true"></svg>
       <span>Aún no hay solicitudes registradas.</span>
     </div>
-  } @else if (viewMode() === 'kanban' && estadosDisponibles()) {
-    <app-solicitud-kanban
-      [columns]="kanbanColumns()"
-      [canUpdate]="canUpdate"
-      [canDelete]="canDelete"
-      (cardOpen)="openEdit($event)"
-      (cardDelete)="requestDelete($event.raw)"
-      (moved)="handleMoved($event)"
-    />
   } @else {
-    <app-solicitud-tabla
-      [items]="views()"
-      [canDelete]="canDelete"
-      (open)="openEdit($event)"
-      (delete)="requestDelete($event.raw)"
-    />
+    <app-filtros-bar
+      placeholder="Buscar por número, descripción, solicitante o activo…"
+      ariaLabel="Buscar solicitudes"
+      [(busqueda)]="filtroTexto"
+      [hayFiltros]="hayFiltros()"
+      [total]="views().length"
+      [visibles]="viewsFiltradas().length"
+      (limpiar)="limpiarFiltros()"
+    >
+      <app-multi-select label="Activo" [options]="activoFiltroOptions()" [(value)]="filtroActivos" />
+      @if (estadosDisponibles()) {
+        <app-multi-select label="Estado" [options]="estadoFiltroOptions()" [(value)]="filtroEstados" />
+      }
+      <app-multi-select label="Prioridad" [options]="prioridadFiltroOptions" [(value)]="filtroPrioridades" />
+    </app-filtros-bar>
+
+    @if (viewMode() === 'kanban' && estadosDisponibles()) {
+      @if (kanbanColumns().length === 0) {
+        <p class="solicitudes-filtro-nota">
+          Los estados elegidos no tienen columna en el tablero; cambia a la vista de tabla para verlas.
+        </p>
+      } @else {
+        <app-solicitud-kanban
+          [columns]="kanbanColumns()"
+          [canUpdate]="canUpdate"
+          [canDelete]="canDelete"
+          (cardOpen)="openEdit($event)"
+          (cardDelete)="requestDelete($event.raw)"
+          (moved)="handleMoved($event)"
+        />
+      }
+    } @else {
+      <app-solicitud-tabla
+        [items]="viewsFiltradas()"
+        [canDelete]="canDelete"
+        (open)="openEdit($event)"
+        (delete)="requestDelete($event.raw)"
+      />
+    }
   }
 </div>
 
@@ -89,10 +113,11 @@
   [open]="dialogMode() === 'create'"
   (closed)="closeDialog()"
 >
-  <!-- El @if recrea el formulario en cada apertura: el contenido proyectado
-       en app-dialog se instancia una sola vez aunque el diálogo esté cerrado,
-       y sin esto conservaba los datos y el adjunto de la solicitud anterior. -->
-  @if (dialogMode() === 'create') {
+  <!-- El contenido proyectado en app-dialog se instancia una sola vez aunque
+       el diálogo esté cerrado: mientras createFormVivo siga en true, cerrar y
+       reabrir el modal conserva lo escrito (y el adjunto). Se pone en false
+       solo al crear la solicitud, y la próxima apertura arranca en blanco. -->
+  @if (createFormVivo()) {
     <app-solicitud-formulario
       mode="create"
       [activos]="activosCatalogo()"

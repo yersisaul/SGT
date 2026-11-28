@@ -1,0 +1,55 @@
+<button
+  type="button"
+  class="ms-trigger"
+  [class.ms-trigger-activo]="value().length > 0"
+  [attr.aria-expanded]="abierto()"
+  [attr.aria-controls]="panelId"
+  aria-haspopup="listbox"
+  (click)="alternar()"
+>
+  <span class="ms-trigger-texto">{{ resumen() }}</span>
+  <svg lucideChevronDown [size]="14" aria-hidden="true"></svg>
+</button>
+
+@if (abierto()) {
+  <div class="ms-panel" [id]="panelId">
+    @if (conBusqueda()) {
+      <input
+        type="text"
+        class="ms-buscar"
+        autocomplete="off"
+        [placeholder]="'Buscar ' + label().toLowerCase() + '…'"
+        [attr.aria-label]="'Buscar en ' + label()"
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    }
+
+    <ul class="ms-lista" role="listbox" aria-multiselectable="true" [attr.aria-label]="label()">
+      @for (opcion of visibles(); track opcion.value) {
+        <li
+          class="ms-opcion"
+          role="option"
+          tabindex="0"
+          [attr.aria-selected]="estaElegido(opcion.value)"
+          (click)="toggle(opcion.value)"
+          (keydown.enter)="toggle(opcion.value)"
+          (keydown.space)="$event.preventDefault(); toggle(opcion.value)"
+        >
+          <span class="ms-check" [class.ms-check-on]="estaElegido(opcion.value)">
+            @if (estaElegido(opcion.value)) {
+              <svg lucideCheck [size]="12" aria-hidden="true"></svg>
+            }
+          </span>
+          <span class="ms-opcion-texto">{{ opcion.label }}</span>
+        </li>
+      } @empty {
+        <li class="ms-vacio">Sin opciones</li>
+      }
+    </ul>
+
+    @if (value().length > 0) {
+      <button type="button" class="ms-limpiar" (click)="limpiar()">Quitar selección</button>
+    }
+  </div>
+}

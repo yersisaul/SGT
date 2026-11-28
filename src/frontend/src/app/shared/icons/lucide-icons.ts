@@ -490,3 +490,21 @@ export class LucideMail extends LucideIconBase {
 export class LucideUserPlus extends LucideIconBase {
   protected readonly icon = data.userPlusIcon;
 }
+
+@Component({
+  selector: 'svg[lucideChevronDown]',
+  template: LUCIDE_ICON_TEMPLATE,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LucideChevronDown extends LucideIconBase {
+  protected readonly icon = data.chevronDownIcon;
+}
+
+@Component({
+  selector: 'svg[lucideCheck]',
+  template: LUCIDE_ICON_TEMPLATE,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LucideCheck extends LucideIconBase {
+  protected readonly icon = data.checkIcon;
+}
